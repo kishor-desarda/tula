@@ -43,11 +43,22 @@ jobs:
     name: Tests
     runs-on: ubuntu-latest
     steps:
+      # About 120 test programs each link the whole engine (about 100 MB each), more than the
+      # runner's free disk. Remove large preinstalled toolchains this project does not use.
+      - name: Free disk space
+        run: |
+          df -h /
+          sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc /usr/local/.ghcup \
+            /opt/hostedtoolcache/CodeQL /usr/share/swift /usr/local/share/powershell
+          df -h /
       - uses: actions/checkout@v7
       - uses: dtolnay/rust-toolchain@master
         with:
           toolchain: "1.100.1"
+      # The test build is too large for the Actions cache, so only the toolchain setup is cached.
       - uses: Swatinem/rust-cache@v2
+        with:
+          cache-targets: "false"
       - name: Tests
         env:
           TULA_NIGHTLY: ${{ inputs.nightly && '1' || '' }}
