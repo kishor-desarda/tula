@@ -86,7 +86,11 @@ pub fn billed(st: &State, project: &str, partner: &str) -> Decimal {
 }
 
 pub(crate) fn run(cfg: &Config, st: &State, r: &JvBilling) -> R<Draft> {
-    let v = cfg.projects.ventures.get(&r.project).ok_or_else(|| err(ProjectsRejection::Unknown { what: "joint venture of project", id: r.project.clone() }))?;
+    let v = cfg
+        .projects
+        .ventures
+        .get(&r.project)
+        .ok_or_else(|| err(ProjectsRejection::Unknown { what: "joint venture of project", id: r.project.clone() }))?;
     element(cfg, &r.project)?;
     if v.partners.is_empty() || v.partners.iter().any(|p| p.share <= Decimal::ZERO) || v.operator_share() < Decimal::ZERO {
         return Err(err(ProjectsRejection::Invalid("joint-venture shares must be positive and at most 100 %")));

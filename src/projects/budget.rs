@@ -191,7 +191,12 @@ pub(crate) fn post(cfg: &Config, st: &State, b: &BudgetDoc) -> R<Draft> {
                 let cov = super::avccur::to_budget(cfg, &l.element, covered(cfg, st, &st.projects.budget, &l.element, Some(y), &exempt), b.date)?;
                 let unused = st.projects.budget_of(&l.element, Some(y)) - cov - distributed(cfg, &st.projects.budget, &l.element, Some(y));
                 if l.amount > unused {
-                    return Err(err(ProjectsRejection::BelowAssigned { element: l.element.clone(), year: Some(y), budget: unused, assigned: l.amount }));
+                    return Err(err(ProjectsRejection::BelowAssigned {
+                        element: l.element.clone(),
+                        year: Some(y),
+                        budget: unused,
+                        assigned: l.amount,
+                    }));
                 }
                 // Released budget moves with it as far as it is released.
                 let rel = st.projects.released_of(&l.element, Some(y)).min(l.amount);

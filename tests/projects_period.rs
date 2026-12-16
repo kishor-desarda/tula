@@ -20,7 +20,8 @@ use rust_decimal::Decimal;
 fn projects_070_invoice_without_order_and_non_valuated_receipt() {
     let mut k = kernel();
     start(&mut k, "PM7", d(2026, 4, 1));
-    let inv = ok(&mut k, &ctrlfx::journal(d(2026, 5, 5), vec![ctrlfx::l("600500", "35400").wbs("PM7.3"), ctrlfx::l("220900", "-35400").partner("V-1")]));
+    let inv =
+        ok(&mut k, &ctrlfx::journal(d(2026, 5, 5), vec![ctrlfx::l("600500", "35400").wbs("PM7.3"), ctrlfx::l("220900", "-35400").partner("V-1")]));
     assert_eq!(by_account(&inv), amounts(&[("600500", "35400"), ("220900", "-35400")]));
     assert_eq!(obj_bal(&k, &wbs_obj("PM7.3")), dec("35400"));
     // Non-valuated receipt: 5 x 2,000; the receipt leaves the commitment, the invoice takes it.
@@ -56,10 +57,18 @@ fn projects_072_reposting_between_elements() {
     // A receiver locked for account assignment refuses the reposting.
     ok(
         &mut k,
-        &proj_req(ProjectsRequest::Flag(FlagChange { element: s("PM7.3"), flag: Flag::Lock(LockKind::AccountAssignment), set: true, date: d(2026, 5, 11) })),
+        &proj_req(ProjectsRequest::Flag(FlagChange {
+            element: s("PM7.3"),
+            flag: Flag::Lock(LockKind::AccountAssignment),
+            set: true,
+            date: d(2026, 5, 11),
+        })),
     );
     let e = projects_refusal(refused(&mut k, &rp("PM7.3", 12)));
-    assert_eq!(e, ProjectsRejection::SystemStatusForbids { element: s("PM7.3"), status: "locked for account assignment", transaction: Business::Actual });
+    assert_eq!(
+        e,
+        ProjectsRejection::SystemStatusForbids { element: s("PM7.3"), status: "locked for account assignment", transaction: Business::Actual }
+    );
 }
 
 /// PROJ-078: manufacturing carries overhead sheet CS1 (10 % on material 510900, credit CC-OH):
@@ -101,7 +110,11 @@ fn projects_079_revaluation_at_actual_activity_price() {
     ok(&mut k, &ctrlfx::journal(d(2026, 5, 25), vec![ctrlfx::l("600500", "7200").cc("CC-PROD"), ctrlfx::l("111400", "-7200")]));
     ok(
         &mut k,
-        &ctrl_req(ControllingRequest::ActivityPriceRevaluation(alloc::PriceRevaluation { cost_center: s("CC-PROD"), activity: s("LAB"), date: d(2026, 5, 31) })),
+        &ctrl_req(ControllingRequest::ActivityPriceRevaluation(alloc::PriceRevaluation {
+            cost_center: s("CC-PROD"),
+            activity: s("LAB"),
+            date: d(2026, 5, 31),
+        })),
     );
     assert_eq!(ctrlfx::obj_values(&k, &wbs_obj("PM7.1")), amounts(&[("943000", "7200")]));
     assert_eq!(obj_bal(&k, &Obj::cc("CC-PROD")), Decimal::ZERO);

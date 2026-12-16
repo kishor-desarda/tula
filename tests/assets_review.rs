@@ -3,9 +3,9 @@
 //! non-leading area, lease commencement after its reversal, lease present-value overflow).
 
 mod assets_support;
+use assets_support::*;
 use ledger_kernel::gl::model::{FiscalVariant, FiscalYearDef};
 use ledger_kernel::{Account, AccountKind};
-use assets_support::*;
 
 fn with_terms(area: &str, key: &str, years: u32) -> AssetMaster {
     let mut m = ax::machine("Machine");

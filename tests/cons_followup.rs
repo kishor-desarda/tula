@@ -13,6 +13,8 @@
 
 mod cons_common;
 
+use cons_common::post;
+use cons_common::*;
 use ledger_kernel::consol::{
     consolidate, Acquisition, CapitalChange, ConsConfig, ConsEntry, ConsError, ConsResult, CurrencyRates, DeferredTax, Disposal, FairValue,
     HedgingInstrument, Hyperinflation, InventoryProfit, Item, ItemKind, Level, MapRule, Margin, Method, NetInvestmentHedge, ShareTransfer,
@@ -20,8 +22,6 @@ use ledger_kernel::consol::{
 };
 use ledger_kernel::income_tax::{Authority, IncomeTaxAccounts, IncomeTaxConfig, RateFrom};
 use ledger_kernel::*;
-use cons_common::post;
-use cons_common::*;
 use rust_decimal::Decimal;
 use std::collections::BTreeMap;
 

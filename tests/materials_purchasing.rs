@@ -121,8 +121,9 @@ fn materials_154_price_determination_from_condition_records() {
         Rejection::OrderLineRule { key: s("PO-1543/10"), reason: "no valid price record" }
     );
     // Pure calculation: 200 x 95 = 19,000; -5 % = -950; +400 = 18,450.
-    let p = price_value(dec("100"), &[Scale { from: dec("50"), rate: dec("95") }], &k.config.inventory.purchasing.prices[0].conditions, dec("200"), 2)
-        .expect("price");
+    let p =
+        price_value(dec("100"), &[Scale { from: dec("50"), rate: dec("95") }], &k.config.inventory.purchasing.prices[0].conditions, dec("200"), 2)
+            .expect("price");
     assert_eq!((p.gross_value, p.net_value), (dec("19000"), dec("18450")));
 }
 

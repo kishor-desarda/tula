@@ -120,7 +120,10 @@ fn co_b24_accrual_by_surcharge_and_target_actual() {
 
     // Target = actual needs the operating rate of the period.
     assert!(matches!(controlling_refusal(refused(&mut k, &accrue("LEAVE", d(2026, 5, 31)))), ControllingRejection::NoTracingFactor(_)));
-    ok(&mut k, &ctrl_req(ControllingRequest::KeyFigure(KeyFigure { object: Obj::cc("CC-100"), key: s("RATE"), date: d(2026, 5, 31), value: dec("50") })));
+    ok(
+        &mut k,
+        &ctrl_req(ControllingRequest::KeyFigure(KeyFigure { object: Obj::cc("CC-100"), key: s("RATE"), date: d(2026, 5, 31), value: dec("50") })),
+    );
     let leave = ok(&mut k, &accrue("LEAVE", d(2026, 5, 31)));
     assert!(leave.lines.is_empty());
     assert_eq!(obj_values(&k, &Obj::cc("CC-100"))["945000"], dec("4150"));

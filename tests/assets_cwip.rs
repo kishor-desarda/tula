@@ -1,4 +1,4 @@
-//! Construction in progress and settlement (aaco.md WP6, AST-040..043): line items of the
+//! Construction in progress and settlement (the asset spec WP6, AST-040..043): line items of the
 //! CWIP asset are settled by distribution rules to assets and cost centres; the settlement can
 //! be reversed and restores the open lines.
 

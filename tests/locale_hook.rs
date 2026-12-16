@@ -1,4 +1,4 @@
-//! Localization hook (docs/localization.md, stage 1): the neutral hook changes nothing, a pack
+//! Localization hook (stage 1): the neutral hook changes nothing, a pack
 //! can refuse a posting and add attributes that are stored, read back and audited, and
 //! documents stored before the hook existed still verify.
 

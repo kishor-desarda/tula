@@ -31,8 +31,11 @@ fn obj_name(o: &Obj) -> String {
 
 /// Cost-module entries of a document: (object, element, company currency, group currency).
 fn entries(doc: &Document) -> Vec<(String, String, Decimal, Decimal)> {
-    let mut v: Vec<(String, String, Decimal, Decimal)> =
-        doc.controlling.as_deref().map(|r| r.entries.iter().map(|e| (obj_name(&e.object), e.element.clone(), e.local, e.group)).collect()).unwrap_or_default();
+    let mut v: Vec<(String, String, Decimal, Decimal)> = doc
+        .controlling
+        .as_deref()
+        .map(|r| r.entries.iter().map(|e| (obj_name(&e.object), e.element.clone(), e.local, e.group)).collect())
+        .unwrap_or_default();
     v.sort();
     v
 }
@@ -57,8 +60,11 @@ fn ln(a: &str, pc: Option<&str>, d: &str, l: &str, g: &str) -> (String, Option<S
 type PartnerLine = (String, Option<String>, Option<String>, Decimal, Decimal);
 
 fn partner_lines(doc: &Document) -> Vec<PartnerLine> {
-    let mut v: Vec<PartnerLine> =
-        doc.lines.iter().map(|l| (l.account.clone(), l.partner.clone(), l.controlling.as_ref().and_then(|c| c.wbs.clone()), l.local, l.group)).collect();
+    let mut v: Vec<PartnerLine> = doc
+        .lines
+        .iter()
+        .map(|l| (l.account.clone(), l.partner.clone(), l.controlling.as_ref().and_then(|c| c.wbs.clone()), l.local, l.group))
+        .collect();
     v.sort();
     v
 }
@@ -75,7 +81,10 @@ fn overhead_company() -> Kernel {
         m.costing_sheet = Some(s("CS1"));
         m.profit_center = Some(s("PC2"));
     }
-    k.config.projects.elements.insert(s("PM7.2"), ElementData { planning: true, responsible_cost_center: Some(s("CC-300")), ..ElementData::default() });
+    k.config
+        .projects
+        .elements
+        .insert(s("PM7.2"), ElementData { planning: true, responsible_cost_center: Some(s("CC-300")), ..ElementData::default() });
     start(&mut k, "PM7", d(2026, 4, 1));
     ok(&mut k, &cost(d(2026, 6, 5), "510900", "250000", "PM7.2"));
     k
@@ -245,7 +254,10 @@ fn projects_037_unit_costing_and_plan_versions() {
     assert_eq!(plan_lines(&first), vec![(s("PM7.2"), 0, 2026, s("510900"), dec("250000")), (s("PM7.2"), 0, 2026, s("600500"), dec("60000"))]);
     let again = ok(&mut k, &unit_costing(0, &[("510900", "12", "25000"), ("600500", "40", "1500")]));
     assert_eq!(plan_lines(&again), vec![(s("PM7.2"), 0, 2026, s("510900"), dec("50000"))]);
-    assert!(matches!(projects_refusal(refused(&mut k, &unit_costing(0, &[("510900", "12", "25000"), ("600500", "40", "1500")]))), ProjectsRejection::Invalid(_)));
+    assert!(matches!(
+        projects_refusal(refused(&mut k, &unit_costing(0, &[("510900", "12", "25000"), ("600500", "40", "1500")]))),
+        ProjectsRejection::Invalid(_)
+    ));
     assert!(matches!(refused(&mut k, &unit_costing(0, &[("860500", "1", "100")])), Rejection::Projects(ProjectsRejection::Invalid(_))));
     ok(&mut k, &unit_costing(1, &[("510900", "10", "28000")]));
     let v = unitcost::versions(&k.config, &k.state, "PM7", Some(2026));
@@ -302,7 +314,13 @@ fn projects_040_planned_interest_and_plan_results_analysis() {
         (r.planned_cost, r.planned_revenue, r.cost_to_date, r.poc, r.revenue_to_date, r.margin),
         (dec("1800000"), dec("3000000"), dec("1200000"), dec("0.6667"), dec("2000000"), dec("1200000"))
     );
-    let run = proj_req(ProjectsRequest::PlanRun(PlanRun { project: s("PM7"), date: d(2026, 4, 30), version: 0, fiscal_year: 2026, kind: PlanRunKind::Interest }));
+    let run = proj_req(ProjectsRequest::PlanRun(PlanRun {
+        project: s("PM7"),
+        date: d(2026, 4, 30),
+        version: 0,
+        fiscal_year: 2026,
+        kind: PlanRunKind::Interest,
+    }));
     let doc = ok(&mut k, &run);
     assert!(doc.lines.is_empty());
     assert_eq!(plan_lines(&doc), vec![(s("PM7"), 0, 2026, s("606500"), dec("-30000")), (s("PM7.2"), 0, 2026, s("606500"), dec("162000"))]);
@@ -372,8 +390,9 @@ fn projects_081_purchase_order_from_requisition_in_foreign_currency() {
         };
         matfx::order(po, "V-1", "EUR", d(2026, 5, 12), vec![l])
     };
-    let conv =
-        |po: &str| proj_req(ProjectsRequest::OrderFromRequisition(Box::new(OrderFromRequisition { requisition: s("R-1"), order: line(po), close: false })));
+    let conv = |po: &str| {
+        proj_req(ProjectsRequest::OrderFromRequisition(Box::new(OrderFromRequisition { requisition: s("R-1"), order: line(po), close: false })))
+    };
     let doc = ok(&mut k, &conv("PO-E"));
     assert!(doc.lines.is_empty());
     let req: Vec<(String, Decimal)> =

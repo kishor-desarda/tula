@@ -190,8 +190,10 @@ pub(crate) fn order(cfg: &Config, st: &State, o: &SalesOrder) -> R<Draft> {
     if o.kind == OrderKind::Standard {
         if let Some((exposure, limit)) = credit::blocked(cfg, st, &payer, total)? {
             credit_block = true;
-            messages
-                .push(crate::engine::engine_message("SAL-118", format!("order blocked by credit management: exposure {exposure} over limit {limit}")));
+            messages.push(crate::engine::engine_message(
+                "SAL-118",
+                format!("order blocked by credit management: exposure {exposure} over limit {limit}"),
+            ));
         }
     }
     if incomplete {

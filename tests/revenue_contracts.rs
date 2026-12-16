@@ -617,7 +617,7 @@ fn contract_cost_record_uses_company_currency_decimals() {
 }
 
 /// A financing component whose interest grows beyond any amount is refused, never a panic
-/// (docs/robustness.md).
+///.
 #[test]
 fn financing_component_overflow_is_refused_not_a_panic() {
     let mut k = rkernel();

@@ -122,10 +122,7 @@ pub fn config() -> Config {
             ("M-100", mat("Steel plate", "RAW")),
             ("M-200", mat("Bearing", "RAW")),
             ("M-300", mat("Gearbox housing", "SEMI")),
-            (
-                "M-400",
-                Material { price_control: PriceControl::Standard, standard_price: Some(Decimal::TEN), ..mat("Shaft (standard price)", "RAW") },
-            ),
+            ("M-400", Material { price_control: PriceControl::Standard, standard_price: Some(Decimal::TEN), ..mat("Shaft (standard price)", "RAW") }),
         ]
         .into_iter()
         .map(|(k, v)| (k.to_string(), v))

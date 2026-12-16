@@ -7,8 +7,8 @@ use ledger_kernel::sample::{self, dec};
 use ledger_kernel::treasury::trade::*;
 use ledger_kernel::treasury::{Accrue, Charge, TreasuryRequest as T};
 use ledger_kernel::*;
-use try_common::*;
 use rust_decimal::Decimal;
+use try_common::*;
 
 const NOV1: Date = Date::new(2026, 11, 1);
 const NOV5: Date = Date::new(2026, 11, 5);

@@ -10,7 +10,7 @@
 //! payments straight-line. The register is re-derived from `Document.lease` and audited.
 //!
 //! Right-of-use depreciation is computed here (straight-line by days) until the asset module
-//! is merged; the contract then gets an asset of a lease class (lease.md decision 2).
+//! is merged; the contract then gets an asset of a lease class (the lease spec decision 2).
 //!
 //! Also: refundable security deposits at fair value with the difference added to the asset
 //! (LSE-035), foreign-currency leases with the liability revalued and the asset kept at the
@@ -880,7 +880,9 @@ fn create(cfg: &Config, st: &State, c: &LeaseContract) -> R<Draft> {
     }
     decimals(cfg, &c.currency)?;
     if c.currency != cfg.local_currency && (c.role == LeaseRole::LessorFinance || c.exemption.is_some()) {
-        return Err(invalid("a foreign-currency lease is a lessee's right-of-use lease or a lessor's operating lease (lease.md decision 4)".into()));
+        return Err(invalid(
+            "a foreign-currency lease is a lessee's right-of-use lease or a lessor's operating lease (the lease spec decision 4)".into(),
+        ));
     }
     if (c.security_deposit.is_some() || c.sale_leaseback.is_some()) && (c.role != LeaseRole::Lessee || c.exemption.is_some()) {
         return Err(invalid(format!("lease {}: security deposits and sale and leaseback are for a lessee's right-of-use lease", c.id)));

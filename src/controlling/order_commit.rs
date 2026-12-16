@@ -245,8 +245,11 @@ pub(crate) fn availability(cfg: &Config, st: &State, d: &mut Draft, fy: i32) -> 
         return Ok(());
     }
     let entries: Vec<ControllingEntry> = d.controlling.as_ref().map(|r| r.entries.clone()).unwrap_or_default();
-    let commits =
-        if cfg.controlling.orders.is_empty() && st.maint.orders.is_empty() && st.controlling.production.is_empty() { Vec::new() } else { doc_deltas(cfg, st, d)? };
+    let commits = if cfg.controlling.orders.is_empty() && st.maint.orders.is_empty() && st.controlling.production.is_empty() {
+        Vec::new()
+    } else {
+        doc_deltas(cfg, st, d)?
+    };
     let mut levels: BTreeSet<Obj> = BTreeSet::new();
     for e in &entries {
         levels.insert(e.object.clone());
@@ -258,7 +261,11 @@ pub(crate) fn availability(cfg: &Config, st: &State, d: &mut Draft, fy: i32) -> 
     for level in levels {
         let Some(b) = budget_of(cfg, st, &level) else { continue };
         let Some(pid) = &b.profile else { continue };
-        let p = cfg.controlling.budget_profiles.get(pid).ok_or_else(|| err(ControllingRejection::Unknown { what: "budget settings", id: pid.clone() }))?;
+        let p = cfg
+            .controlling
+            .budget_profiles
+            .get(pid)
+            .ok_or_else(|| err(ControllingRejection::Unknown { what: "budget settings", id: pid.clone() }))?;
         let members: BTreeSet<Obj> = match &level {
             Obj::Wbs(w) => subtree(cfg, w).into_iter().map(Obj::Wbs).collect(),
             o => [o.clone()].into_iter().collect(),
@@ -278,7 +285,8 @@ pub(crate) fn availability(cfg: &Config, st: &State, d: &mut Draft, fy: i32) -> 
             if delta <= Decimal::ZERO {
                 continue;
             }
-            let before: Decimal = members.iter().map(|m| st.controlling.assigned(m, year, &p.exempt) + commitment_of(cfg, st, m, year, &p.exempt)).sum();
+            let before: Decimal =
+                members.iter().map(|m| st.controlling.assigned(m, year, &p.exempt) + commitment_of(cfg, st, m, year, &p.exempt)).sum();
             let budget = match year {
                 Some(y) => b.annual.get(&y).copied().unwrap_or_default(),
                 None => b.overall.unwrap_or_default(),

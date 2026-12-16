@@ -716,7 +716,7 @@ pub(crate) fn post(cfg: &Config, st: &State, r: &TradeRequest) -> R<Draft> {
 }
 
 /// Amounts, rates and percentages beyond the largest line amount are refused before anything
-/// is computed or summed, so the sums of a trade request cannot overflow (docs/robustness.md).
+/// is computed or summed, so the sums of a trade request cannot overflow.
 fn bounded(r: &TradeRequest) -> R<()> {
     fn items(v: &[BoeItem]) -> Vec<Decimal> {
         let mut out = Vec::new();

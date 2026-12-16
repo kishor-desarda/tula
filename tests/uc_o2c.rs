@@ -1,5 +1,4 @@
-//! Order-to-cash and receivables use cases of the sample company (catalogue:
-//! docs/usecases/o2c.md). One test per use case that the engine, or a plain journal, covers
+//! Order-to-cash and receivables use cases of the sample company. One test per use case that the engine, or a plain journal, covers
 //! today; tests marked `//!
 //! Every expected number is worked out by hand in the comment above it, from the sample
 //! rates: USD 83 INR from April, 84 from 1 Dec, 85 from 10 Dec; EUR 90.1234 INR / 1.085 USD.
@@ -137,7 +136,9 @@ fn cfg() -> Config {
         credit_account: None,
         modifier: Some(s("COGS")),
     });
-    for (k, desc, kind) in [("GI_DELIVERY", "Delivery to customer", MovementKind::Issue), ("GR_CUST_RETURN", "Return from customer", MovementKind::Receipt)] {
+    for (k, desc, kind) in
+        [("GI_DELIVERY", "Delivery to customer", MovementKind::Issue), ("GR_CUST_RETURN", "Return from customer", MovementKind::Receipt)]
+    {
         c.movement_types.insert(
             s(k),
             MovementType {

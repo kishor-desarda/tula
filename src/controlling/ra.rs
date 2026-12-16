@@ -107,7 +107,8 @@ pub struct RaValues {
 
 /// Calculate the cumulative project-result-valuation values of a WBS subtree up to a period.
 pub fn calculate(cfg: &Config, st: &State, wbs: &str, upto: (i32, u32)) -> R<RaValues> {
-    let key = wbs_master(cfg, wbs)?.results_analysis.as_ref().ok_or_else(|| err(ControllingRejection::NotConfigured("project-result-valuation key")))?;
+    let key =
+        wbs_master(cfg, wbs)?.results_analysis.as_ref().ok_or_else(|| err(ControllingRejection::NotConfigured("project-result-valuation key")))?;
     let dl = dl(cfg)?;
     // Project options (the project system spec PROJ-086…PROJ-099): summarisation range, method, basis,
     // uninstalled materials, contract price changes.
@@ -307,7 +308,8 @@ fn accounts<'a>(key: &'a ResultsAnalysisKey, c: &RaCategory) -> R<(&'a str, &'a 
             (off, a.contract_asset.as_str(), one, true)
         }
         RaCategory::Reserve(n) => {
-            let r = key.reserves.iter().find(|r| &r.name == n).ok_or_else(|| err(ControllingRejection::Unknown { what: "reserve", id: n.clone() }))?;
+            let r =
+                key.reserves.iter().find(|r| &r.name == n).ok_or_else(|| err(ControllingRejection::Unknown { what: "reserve", id: n.clone() }))?;
             (r.provision.as_str(), r.expense.as_str(), -one, false)
         }
     })
@@ -316,7 +318,8 @@ fn accounts<'a>(key: &'a ResultsAnalysisKey, c: &RaCategory) -> R<(&'a str, &'a 
 pub(crate) fn run(cfg: &Config, st: &State, r: &RaRun) -> R<Draft> {
     let (fy, period) = fiscal(cfg, r.date)?;
     crate::projects::ra::check_cutoff(cfg, &r.wbs, (fy, period))?;
-    let key = wbs_master(cfg, &r.wbs)?.results_analysis.as_ref().ok_or_else(|| err(ControllingRejection::NotConfigured("project-result-valuation key")))?;
+    let key =
+        wbs_master(cfg, &r.wbs)?.results_analysis.as_ref().ok_or_else(|| err(ControllingRejection::NotConfigured("project-result-valuation key")))?;
     let vals = calculate(cfg, st, &r.wbs, (fy, period))?;
     let dt = doc_type(cfg)?;
     let obj = Obj::wbs(&r.wbs);

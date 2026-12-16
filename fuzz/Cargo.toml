@@ -1,4 +1,4 @@
-# cargo-fuzz targets for the ledger kernel (docs/robustness.md). Kept outside the main package
+# cargo-fuzz targets for the ledger kernel. Kept outside the main package
 # (own workspace) so normal builds and CI do not need a nightly compiler.
 #   cargo install cargo-fuzz
 #   cargo +nightly fuzz run request -- -max_total_time=600

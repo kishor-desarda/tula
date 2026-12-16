@@ -6,11 +6,11 @@
 
 mod controlling_common;
 mod maintenance_c_common;
+use controlling_common::*;
 use ledger_kernel::controlling::*;
 use ledger_kernel::maint::*;
 use ledger_kernel::sample::dec;
 use ledger_kernel::*;
-use controlling_common::*;
 use maintenance_c_common::*;
 use rust_decimal::Decimal;
 use std::collections::BTreeMap;
@@ -75,7 +75,10 @@ fn maintenance_022_023_024_budget_commitments_and_cost_report() {
     // MNT-022: availability control sees commitments: 2,15,000 + 70,000 = 2,85,000 is 114 %
     // of 2,50,000, above the 110 % error tolerance.
     let e = refused(&mut k, &purchase("PO-S3", d(2026, 7, 2), vec![order_line(10, "602000", "MO-2", "1", "70000")]));
-    assert_eq!(e, Rejection::Controlling(ControllingRejection::BudgetExceeded { object: Obj::order("MO-2"), budget: dec("250000"), assigned: dec("285000") }));
+    assert_eq!(
+        e,
+        Rejection::Controlling(ControllingRejection::BudgetExceeded { object: Obj::order("MO-2"), budget: dec("250000"), assigned: dec("285000") })
+    );
     // The issue of one set reduces the reservation by its value.
     let i = ok(&mut k, &issue("MO-2", d(2026, 7, 5), SPN, "NEW", "1"));
     assert_eq!(by_account(&i), amounts(&[("441400", "-100000"), ("510900", "100000")]));

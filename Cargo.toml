@@ -11,7 +11,7 @@ keywords = ["accounting", "erp", "ledger", "double-entry", "bookkeeping"]
 categories = ["finance", "data-structures"]
 
 # The kernel stays the root package; compliance packs are workspace members that depend on it
-# (the kernel never depends on a pack). docs/localization.md.
+# (the kernel never depends on a pack).
 [workspace]
 members = [".", "compliance/india", "compliance/us"]
 exclude = ["fuzz"]

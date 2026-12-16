@@ -1,10 +1,10 @@
 //! GL-006: fixed-asset lines inside a G/L document post the asset register and the ledger.
 mod assets_support;
 
+use assets_support::*;
 use ledger_kernel::gl::asset_entry::{AssetAssign, AssetEntry, AssetLineKind};
 use ledger_kernel::gl::model::GlRequest;
 use ledger_kernel::{Journal, JournalLine};
-use assets_support::*;
 
 fn jl(account: &str, amount: &str) -> JournalLine {
     JournalLine { account: s(account), amount: dec(amount), ..Default::default() }

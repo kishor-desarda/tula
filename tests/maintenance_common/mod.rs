@@ -78,7 +78,10 @@ pub fn cfg() -> Config {
     }
     c.inventory.split.insert(
         s("M-SPN-01"),
-        ledger_kernel::inventory_state::SplitValuation { types: [(s("NEW"), None), (s("REF"), None), (s("REP"), None)].into_iter().collect(), batch: false },
+        ledger_kernel::inventory_state::SplitValuation {
+            types: [(s("NEW"), None), (s("REF"), None), (s("REP"), None)].into_iter().collect(),
+            batch: false,
+        },
     );
     c.movement_types.insert(s("GI_ORDER"), mt("Issue to order", MovementKind::Issue, "CONS"));
     c.movement_types.insert(s("GR_ORDER"), mt("Return from order", MovementKind::Receipt, "CONS"));
@@ -134,11 +137,15 @@ pub fn cfg() -> Config {
         },
     );
     co.reconciliation_accounts =
-        [(ControllingKind::ActivityAllocation, s("972400")), (ControllingKind::Settlement, s("972400")), (ControllingKind::Overhead, s("972400"))].into_iter().collect();
+        [(ControllingKind::ActivityAllocation, s("972400")), (ControllingKind::Settlement, s("972400")), (ControllingKind::Overhead, s("972400"))]
+            .into_iter()
+            .collect();
     c.controlling = co;
 
-    let mut m =
-        MaintConfig { movements: Some(MaintMovements { issue: s("GI_ORDER"), ret: s("GR_ORDER"), receipt: Some(s("101R")) }), ..MaintConfig::default() };
+    let mut m = MaintConfig {
+        movements: Some(MaintMovements { issue: s("GI_ORDER"), ret: s("GR_ORDER"), receipt: Some(s("101R")) }),
+        ..MaintConfig::default()
+    };
     for (id, desc, kind) in [
         ("BREAKDOWN", "Breakdown maintenance", MaintKind::Breakdown),
         ("PREVENTIVE", "Preventive maintenance", MaintKind::Preventive),
@@ -362,7 +369,12 @@ pub fn journal(date: Date, lines: Vec<(&str, &str, Option<&str>)>) -> Request {
         text: s("test"),
         lines: lines
             .into_iter()
-            .map(|(a, amt, order)| JournalLine { account: s(a), amount: dec(amt), controlling: order.map(ControllingAssign::order), ..Default::default() })
+            .map(|(a, amt, order)| JournalLine {
+                account: s(a),
+                amount: dec(amt),
+                controlling: order.map(ControllingAssign::order),
+                ..Default::default()
+            })
             .collect(),
         import: false,
         reference: None,

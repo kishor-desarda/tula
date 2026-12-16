@@ -2,16 +2,16 @@
 //! runs after every step: the count documents are re-derived from the documents, buckets add
 //! up and stock accounts equal the valuation records.
 
-mod materials_common;
 mod materials_b_common;
+mod materials_common;
 use ledger_kernel::logistics::*;
 use ledger_kernel::phys_inventory::*;
 use ledger_kernel::sample::dec;
 use ledger_kernel::special_stock::{SpecialAction as A, SpecialKind as K};
 use ledger_kernel::stock_transfer::{TransferStep, TwoStepTransfer};
 use ledger_kernel::*;
-use materials_common::*;
 use materials_b_common::*;
+use materials_common::*;
 use LineRole as L;
 
 /// Gain / loss movement types of the physical inventory (offset: inventory differences).
@@ -21,7 +21,9 @@ fn with_inventory_types(mut c: Config) -> Config {
         a.pl_type = Some(s("X"));
         c.accounts.insert(s("233000"), a);
     }
-    for (mt, desc, kind) in [("PI_GAIN", "Physical inventory gain", MovementKind::Receipt), ("PI_LOSS", "Physical inventory loss", MovementKind::Issue)] {
+    for (mt, desc, kind) in
+        [("PI_GAIN", "Physical inventory gain", MovementKind::Receipt), ("PI_LOSS", "Physical inventory loss", MovementKind::Issue)]
+    {
         c.movement_types.insert(
             s(mt),
             MovementType {

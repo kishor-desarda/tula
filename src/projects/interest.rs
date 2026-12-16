@@ -166,6 +166,9 @@ pub(crate) fn run(cfg: &Config, st: &State, r: &BorrowingRun) -> R<Draft> {
     let mut rec = ProjectsRecord::new(ProjectsKind::BorrowingCost);
     rec.capitalised.push(CapitalisedDelta { project: r.project.clone(), from: r.from, to: r.to, specific, general });
     let mut d = draft(cfg, r.to, format!("Borrowing cost {} {} to {}", r.project, r.from, r.to), rec)?;
-    d.lines = vec![controlling::ledger_line(&c.element, total, g, Some(controlling::ControllingAssign::wbs(&target))), controlling::ledger_line(&c.credit_account, -total, -g, None)];
+    d.lines = vec![
+        controlling::ledger_line(&c.element, total, g, Some(controlling::ControllingAssign::wbs(&target))),
+        controlling::ledger_line(&c.credit_account, -total, -g, None),
+    ];
     Ok(d)
 }

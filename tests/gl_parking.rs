@@ -4,6 +4,7 @@
 
 mod gl_common;
 
+use gl_common::*;
 use ledger_kernel::gl::changes;
 use ledger_kernel::gl::model::*;
 use ledger_kernel::gl::parking::{self, HeldStore};
@@ -11,7 +12,6 @@ use ledger_kernel::gl::state::ParkStatus;
 use ledger_kernel::gl::statements;
 use ledger_kernel::sample::dec;
 use ledger_kernel::*;
-use gl_common::*;
 use rust_decimal::Decimal;
 
 const DEC1: Date = Date::new(2026, 12, 1);

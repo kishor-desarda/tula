@@ -600,7 +600,8 @@ pub(crate) fn receipt(cfg: &Config, st: &State, r: &OrderReceipt) -> R<Draft> {
 }
 
 pub(crate) fn delivered(p: &state::ProdState, st: &State) -> bool {
-    p.delivered >= p.order.quantity || matches!(st.controlling.status_of(&Obj::order(&p.order.order)).status, Status::TechnicallyComplete | Status::Closed)
+    p.delivered >= p.order.quantity
+        || matches!(st.controlling.status_of(&Obj::order(&p.order.order)).status, Status::TechnicallyComplete | Status::Closed)
 }
 
 /// Work in process at period end (B38): for an order not yet delivered, the debit balance at
@@ -738,7 +739,12 @@ pub(crate) fn settle(cfg: &Config, st: &State, order: &str, r: &settle::Settle, 
         if !rest.is_zero() || to_stock.is_zero() {
             lines.push(pd);
         }
-        lines.push(ledger_line(&output_account(cfg, &p.order.material, &p.order.plant)?, -bal.local, -bal.group, Some(ControllingAssign::order(order))));
+        lines.push(ledger_line(
+            &output_account(cfg, &p.order.material, &p.order.plant)?,
+            -bal.local,
+            -bal.group,
+            Some(ControllingAssign::order(order)),
+        ));
         rec.events.push(ControllingEvent::Settled { object: obj.clone(), full: true, local: bal.local, group: bal.group });
     } else {
         rec.events.push(ControllingEvent::Settled { object: obj.clone(), full: true, local: Decimal::ZERO, group: Decimal::ZERO });

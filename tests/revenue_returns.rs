@@ -246,7 +246,8 @@ fn rev_050_needs_its_accounts_and_the_company_currency() {
     assert!(matches!(rev_refusal(refused(&mut k, &estimate("KN", d(2026, 8, 31), "2", "300000", "0", "0"))), RevenueRejection::NotConfigured(_)));
 
     let mut k = rkernel();
-    let o = order(&mut k, SalesOrder { currency: s("USD"), ..prj(d(2026, 7, 1), "C-4", vec![manual(item(10, "FG-1", "1", "SRV"), "PRICE", "1000")]) });
+    let o =
+        order(&mut k, SalesOrder { currency: s("USD"), ..prj(d(2026, 7, 1), "C-4", vec![manual(item(10, "FG-1", "1", "SRV"), "PRICE", "1000")]) });
     let g = returnable(with_items(ob("G", "1000", at("delivery"), "860500"), &[(&o, 10)]), d(2026, 9, 30));
     let mut c = contract("KU", "C-4", d(2026, 7, 1), vec![g]);
     c.currency = Some(s("USD"));

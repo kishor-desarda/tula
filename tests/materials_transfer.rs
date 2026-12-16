@@ -3,8 +3,8 @@
 //! valuation records.
 
 mod materials_common;
-use ledger_kernel::logistics::*;
 use ledger_kernel::inventory_state::SplitValuation;
+use ledger_kernel::logistics::*;
 use ledger_kernel::po_receipt::ReceiptAction;
 use ledger_kernel::sample::dec;
 use ledger_kernel::special_stock::IN_TRANSFER;
@@ -260,7 +260,9 @@ fn materials_055_material_to_material() {
 
 fn split_kernel() -> Kernel {
     let mut c = cfg();
-    c.inventory.split.insert(s("M-100"), SplitValuation { types: [(s("DOM"), None), (s("IMP"), Some(s("SEMI")))].into_iter().collect(), batch: false });
+    c.inventory
+        .split
+        .insert(s("M-100"), SplitValuation { types: [(s("DOM"), None), (s("IMP"), Some(s("SEMI")))].into_iter().collect(), batch: false });
     c.inventory.split.insert(s("M-200"), SplitValuation { types: Default::default(), batch: true });
     Kernel::new(c)
 }

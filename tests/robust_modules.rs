@@ -1,4 +1,4 @@
-//! Property tests for the modules built on top of the ledger (docs/robustness.md): assets,
+//! Property tests for the modules built on top of the ledger: assets,
 //! controlling, project system, production planning, quality, revenue contracts, service,
 //! foreign trade, controls, plus the group layer, consolidation and the statutory reports.
 //!
@@ -13,10 +13,10 @@
 // The tests' companies share helper modules (the sales helpers are part of several).
 #![allow(clippy::duplicate_mod)]
 
-mod tax_common;
-mod trade_common;
 mod robust_common;
 mod robust_modules_scenarios;
+mod tax_common;
+mod trade_common;
 
 use robust_common::*;
 use robust_modules_scenarios::*;
@@ -50,7 +50,18 @@ fn robust_modules_assets() {
 fn robust_modules_controlling() {
     let h = controlling();
     h.print_stats();
-    assert_covered(&h, &["Journal", "Controlling/Status", "Controlling/Allocate", "Controlling/Reposting", "Controlling/ActivityAllocation", "Controlling/ActivityPriceRevaluation", "Controlling/Settle"]);
+    assert_covered(
+        &h,
+        &[
+            "Journal",
+            "Controlling/Status",
+            "Controlling/Allocate",
+            "Controlling/Reposting",
+            "Controlling/ActivityAllocation",
+            "Controlling/ActivityPriceRevaluation",
+            "Controlling/Settle",
+        ],
+    );
     hostile(&h, 2, 6);
 }
 
@@ -58,7 +69,18 @@ fn robust_modules_controlling() {
 fn robust_modules_projects() {
     let h = projects();
     h.print_stats();
-    assert_covered(&h, &["Projects/Budget", "Projects/UserStatus", "Projects/Requisition", "Projects/Confirm", "Controlling/Status", "Logistics/PurchaseOrder", "Logistics/Receipt"]);
+    assert_covered(
+        &h,
+        &[
+            "Projects/Budget",
+            "Projects/UserStatus",
+            "Projects/Requisition",
+            "Projects/Confirm",
+            "Controlling/Status",
+            "Logistics/PurchaseOrder",
+            "Logistics/Receipt",
+        ],
+    );
     hostile(&h, 3, 5);
 }
 

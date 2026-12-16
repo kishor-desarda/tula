@@ -671,7 +671,7 @@ fn srv_047_returned_defective_part_valued_and_scrapped() {
     assert_eq!(by_account(&st), amounts(&[("846300", "3000"), ("845700", "-3000")]));
 }
 
-/// Labour hours beyond any amount are refused, never a panic (docs/robustness.md).
+/// Labour hours beyond any amount are refused, never a panic.
 #[test]
 fn service_labour_overflow_is_refused_not_a_panic() {
     let mut k = Kernel::new(scfg());

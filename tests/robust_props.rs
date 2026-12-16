@@ -1,4 +1,4 @@
-//! Property tests over every request kind on main (docs/robustness.md): a scenario per area
+//! Property tests over every request kind on main: a scenario per area
 //! (payables/receivables with special ledger, bills and payment run; tax with GST, withholding
 //! and payment; sales from order to payment; general ledger with accruals, parking, clearing;
 //! purchasing, receipts, invoice verification and stock movements;
@@ -88,6 +88,10 @@ fn robust_props_materials_and_clearing_random() {
 /// Long run of the random generator with every property checked (nightly lane).
 #[test]
 fn robust_props_random_nightly_only() {
+    if std::env::var("TULA_NIGHTLY").as_deref() != Ok("1") {
+        eprintln!("skipped: long nightly run; set TULA_NIGHTLY=1 to run it");
+        return;
+    }
     for seed in 1..=12 {
         let h = random(seed, 1500, false);
         if seed == 1 {

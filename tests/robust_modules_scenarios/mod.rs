@@ -7,10 +7,10 @@
 
 #[path = "../assets_support/mod.rs"]
 mod aaco;
-#[path = "../controlling_common/mod.rs"]
-mod controlling_common;
 #[path = "../cons_common/mod.rs"]
 mod cons_common;
+#[path = "../controlling_common/mod.rs"]
+mod controlling_common;
 #[path = "../ctl_common/mod.rs"]
 mod ctl_common;
 #[path = "../group_common/mod.rs"]
@@ -181,7 +181,11 @@ pub fn controlling() -> Harness {
     h.step(&alloc(Obj::order("IO-1"), "79228162514264337593543950335")).ok();
     h.step(&alloc(Obj::order("IO-1"), "-3")).ok();
     h.ok(&expense(d(2026, 5, 25), "9000", |x| x.cc("CC-PROD")));
-    h.ok(&ctrl_req(ControllingRequest::ActivityPriceRevaluation(alloc::PriceRevaluation { cost_center: s("CC-PROD"), activity: s("LAB"), date: d(2026, 5, 31) })));
+    h.ok(&ctrl_req(ControllingRequest::ActivityPriceRevaluation(alloc::PriceRevaluation {
+        cost_center: s("CC-PROD"),
+        activity: s("LAB"),
+        date: d(2026, 5, 31),
+    })));
     // Settlement, close and the closed status.
     h.ok(&settle(Obj::order("IO-1"), d(2026, 5, 31), false));
     h.ok(&settle(Obj::wbs("P-1.1"), d(2026, 5, 31), false));
@@ -201,7 +205,13 @@ pub fn projects() -> Harness {
     use projects_common::*;
     let mut h = harness("projects", projects_common::cfg());
     let confirm = |activity: &str, hours: &str, fin: bool, date: Date| {
-        proj_req(ProjectsRequest::Confirm(ActivityConfirmation { date, network: s("N1"), activity: s(activity), hours: dec(hours), final_confirmation: fin }))
+        proj_req(ProjectsRequest::Confirm(ActivityConfirmation {
+            date,
+            network: s("N1"),
+            activity: s(activity),
+            hours: dec(hours),
+            final_confirmation: fin,
+        }))
     };
     // Nothing before the project is released.
     h.refused(&confirm("A10", "40", false, d(2026, 5, 2)));

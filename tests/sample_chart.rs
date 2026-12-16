@@ -6,7 +6,7 @@
 //! (tests/e2e_company_year.rs) without one number meaning two things.
 //!
 //! Not collected: the company of tests/company_year.rs (tests/company_year/generator.rs) and
-//! the scenario companies of docs/usecases (tests/uc_*.rs). They are standalone companies with
+//! the use-case scenario companies (tests/uc_*.rs). They are standalone companies with
 //! a chart of their own (for example 121200 "Plant and machinery", 231520 "Output GST
 //! payable", 452400 for share capital under another name), are never merged with the module
 //! test companies and check their year with their own arithmetic; renumbering them would change
@@ -24,17 +24,17 @@
 // more than once in this test.
 #![allow(clippy::duplicate_mod)]
 mod apar_common;
-mod controlling_common;
 mod cons_common;
+mod controlling_common;
 mod ctl_common;
 mod dims_common;
 mod gl_common;
 mod group_common;
-mod payroll_common;
-mod materials_common;
-mod materials_b_common;
-mod maintenance_common;
 mod maintenance_c_common;
+mod maintenance_common;
+mod materials_b_common;
+mod materials_common;
+mod payroll_common;
 #[allow(unused_imports)]
 mod planning_common;
 mod projects_common;

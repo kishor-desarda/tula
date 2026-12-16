@@ -72,7 +72,13 @@ fn projects_103_down_payment_request_and_payment_with_wbs() {
     assert!(!bplan::down_payment_requests(&k.config, &k.state, "PM7")[0].open);
     ok(&mut k, &cost(d(2026, 5, 5), "600500", "1000000", "PM7.1"));
     ok(&mut k, &cost(d(2026, 5, 6), "600500", "3000000", "PM7.2"));
-    let ra = ok(&mut k, &ctrl_req(ledger_kernel::controlling::ControllingRequest::ResultsAnalysis(ledger_kernel::controlling::RaRun { wbs: s("PM7"), date: d(2026, 7, 31) })));
+    let ra = ok(
+        &mut k,
+        &ctrl_req(ledger_kernel::controlling::ControllingRequest::ResultsAnalysis(ledger_kernel::controlling::RaRun {
+            wbs: s("PM7"),
+            date: d(2026, 7, 31),
+        })),
+    );
     assert_eq!(by_account(&ra), amounts(&[("842700", "4000000"), ("861500", "-5000000"), ("231010", "1000000")]));
 }
 

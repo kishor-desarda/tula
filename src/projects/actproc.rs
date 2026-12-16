@@ -387,7 +387,11 @@ pub(crate) fn reserve(cfg: &Config, st: &State, r: &ComponentReservation) -> R<D
 
 pub(crate) fn issue(cfg: &Config, st: &State, r: &ComponentIssue) -> R<Draft> {
     let q = positive(r.quantity, "quantity")?;
-    let c = st.projects.components.get(&r.reservation).ok_or_else(|| err(ProjectsRejection::Unknown { what: "reservation", id: r.reservation.clone() }))?;
+    let c = st
+        .projects
+        .components
+        .get(&r.reservation)
+        .ok_or_else(|| err(ProjectsRejection::Unknown { what: "reservation", id: r.reservation.clone() }))?;
     element(cfg, &c.element)?;
     allowed(cfg, st, &c.element, Business::Actual)?;
     let movement = crate::stock_types::StockMovement {
@@ -416,8 +420,11 @@ pub(crate) fn issue(cfg: &Config, st: &State, r: &ComponentIssue) -> R<Draft> {
     // The reservation goes down by the share issued; the last or final issue closes it.
     let open = st.projects.reservations.get(&r.reservation).map_or(Decimal::ZERO, |x| x.open);
     let rest = c.quantity.checked_sub(add(c.issued, q)?).ok_or(Rejection::Overflow)?;
-    let after =
-        if r.final_issue || rest <= Decimal::ZERO { Decimal::ZERO } else { crate::engine::share(c.value, rest, c.quantity, controlling::dl(cfg)?)?.min(open) };
+    let after = if r.final_issue || rest <= Decimal::ZERO {
+        Decimal::ZERO
+    } else {
+        crate::engine::share(c.value, rest, c.quantity, controlling::dl(cfg)?)?.min(open)
+    };
     let mut rec = ProjectsRecord::new(ProjectsKind::Component);
     if after != open {
         rec.reservations.push(funds::ReservationDelta {
@@ -465,7 +472,12 @@ pub(crate) fn open_reservations(st: &State, network: &str) -> Vec<funds::Reserva
 
 /// Keys of a kind linked to an activity.
 fn linked(st: &State, kind: LinkKind, network: &str, activity: &str) -> Vec<String> {
-    st.projects.activity_links.iter().filter(|((k, _), (n, a))| *k == kind && n == network && a == activity).map(|((_, key), _)| key.clone()).collect()
+    st.projects
+        .activity_links
+        .iter()
+        .filter(|((k, _), (n, a))| *k == kind && n == network && a == activity)
+        .map(|((_, key), _)| key.clone())
+        .collect()
 }
 
 /// Plan, commitment and actual cost of an activity (company currency).
@@ -499,8 +511,9 @@ pub fn activity_values(cfg: &Config, st: &State, network: &str, activity: &str, 
     for no in &st.order {
         let Some(d) = st.documents.get(no) else { continue };
         let rec = d.projects.as_deref().or_else(|| d.reverses.as_ref().and_then(|o| st.documents.get(o)).and_then(|x| x.projects.as_deref()));
-        let issue =
-            rec.is_some_and(|r| r.kind == ProjectsKind::Component && r.components.iter().any(|c| !c.issued.is_zero() && reservations.contains(&c.number)));
+        let issue = rec.is_some_and(|r| {
+            r.kind == ProjectsKind::Component && r.components.iter().any(|c| !c.issued.is_zero() && reservations.contains(&c.number))
+        });
         for l in &d.lines {
             if !on_object(l) {
                 continue;

@@ -211,7 +211,11 @@ pub(crate) fn release_with(cfg: &Config, st: &State, rec: &mut ControllingRecord
         .collect();
     for (id, n) in &cfg.projects.networks {
         let o = Obj::Order(id.clone());
-        if n.header_assigned && releasing.contains(&n.element) && cfg.controlling.orders.contains_key(id) && st.controlling.status_of(&o).status == Status::Created {
+        if n.header_assigned
+            && releasing.contains(&n.element)
+            && cfg.controlling.orders.contains_key(id)
+            && st.controlling.status_of(&o).status == Status::Created
+        {
             rec.events.push(controlling::ControllingEvent::Status { object: o, action: StatusAction::Release });
         }
     }
@@ -338,7 +342,11 @@ pub(crate) fn confirm(cfg: &Config, st: &State, c: &ActivityConfirmation) -> R<D
             }))
         }
         Some(NetworkStatus::Closed) => {
-            return Err(err(ProjectsRejection::SystemStatusForbids { element: c.network.clone(), status: "closed", transaction: Business::Confirmation }))
+            return Err(err(ProjectsRejection::SystemStatusForbids {
+                element: c.network.clone(),
+                status: "closed",
+                transaction: Business::Confirmation,
+            }))
         }
         _ => {}
     }

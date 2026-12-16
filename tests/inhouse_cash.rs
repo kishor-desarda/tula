@@ -5,11 +5,11 @@
 
 mod group_common;
 
+use group_common::*;
 use ledger_kernel::group::*;
 use ledger_kernel::inhouse::*;
 use ledger_kernel::sample::dec;
 use ledger_kernel::*;
-use group_common::*;
 use rust_decimal::Decimal;
 
 const MEMBER_CA: &str = "276400";

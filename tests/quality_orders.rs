@@ -7,6 +7,7 @@
 //! CC-100. The audit (quality and controlling re-derived) runs after every step.
 
 mod controlling_common;
+use controlling_common::*;
 use ledger_kernel::controlling::alloc::ActivityAllocation;
 use ledger_kernel::controlling::production::{ComponentMovement, ProductionOrderCreate};
 use ledger_kernel::controlling::*;
@@ -14,7 +15,6 @@ use ledger_kernel::logistics::{StockType, TransferPosting};
 use ledger_kernel::quality::*;
 use ledger_kernel::sample::dec;
 use ledger_kernel::*;
-use controlling_common::*;
 use rust_decimal::Decimal;
 
 fn kq() -> Kernel {
@@ -46,9 +46,10 @@ fn kq() -> Kernel {
     for (b, mt) in [(Bucket::Unrestricted, "TR_QI_FREE"), (Bucket::Blocked, "TR_QI_BLOCKED"), (Bucket::Scrap, "GI_SCRAP")] {
         c.quality.decision_movements.push(DecisionMovement { bucket: b, origin: None, from: StockType::Quality, movement: s(mt) });
     }
-    for (mt, desc, to) in
-        [("TR_QI_FREE", "Quality inspection to unrestricted", StockType::Unrestricted), ("TR_QI_BLOCKED", "Quality inspection to blocked", StockType::Blocked)]
-    {
+    for (mt, desc, to) in [
+        ("TR_QI_FREE", "Quality inspection to unrestricted", StockType::Unrestricted),
+        ("TR_QI_BLOCKED", "Quality inspection to blocked", StockType::Blocked),
+    ] {
         c.logistics.transfer_postings.insert(s(mt), TransferPosting { description: s(desc), from: Some(StockType::Quality), to: Some(to) });
     }
     c.quality.rework = Some(ReworkMovements { issue: s("GI_ORDER"), receipt: s("GR_ORDER") });

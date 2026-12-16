@@ -82,7 +82,8 @@ pub(crate) fn run(cfg: &Config, st: &State, r: &ProjectOverhead) -> R<Draft> {
     let mut ps = ProjectsRecord::new(ProjectsKind::Overhead);
     for w in controlling::subtree(cfg, &r.element) {
         let Some(cs) = structure::profiles(cfg, &w).costing_sheet else { continue };
-        let sheet = cfg.controlling.costing_sheets.get(&cs).ok_or_else(|| err(ProjectsRejection::Unknown { what: "overhead sheet", id: cs.clone() }))?;
+        let sheet =
+            cfg.controlling.costing_sheets.get(&cs).ok_or_else(|| err(ProjectsRejection::Unknown { what: "overhead sheet", id: cs.clone() }))?;
         let object = Obj::Wbs(w.clone());
         let by_el = st.controlling.by_element(&object, Some((fy, period)));
         let responsible = master::data(cfg, &w).and_then(|d| d.responsible_cost_center.clone()).filter(|_| opt.credit_responsible);

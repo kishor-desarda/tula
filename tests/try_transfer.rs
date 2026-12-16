@@ -8,8 +8,8 @@ use ledger_kernel::treasury::cash;
 use ledger_kernel::treasury::transfer::{self, TransferIn, TransferOut};
 use ledger_kernel::treasury::BankAccountInfo;
 use ledger_kernel::*;
-use try_common::*;
 use rust_decimal::Decimal;
+use try_common::*;
 
 type L = (String, Decimal, Decimal, Decimal);
 

@@ -4,11 +4,11 @@
 
 mod group_common;
 
+use group_common::*;
 use ledger_kernel::group::report::ReconStatus;
 use ledger_kernel::group::*;
 use ledger_kernel::sample::dec;
 use ledger_kernel::*;
-use group_common::*;
 
 fn item(qty: &str, amount: &str) -> IcItem {
     IcItem { material: Some(s("M-100")), plant: Some(s("PL02")), quantity: dec(qty), amount: dec(amount), cost_account: None }

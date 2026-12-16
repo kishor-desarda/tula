@@ -1,6 +1,6 @@
 //! Clearing of open items (payment, offset, residual, partial, on account) and change
 //! documents for open items (payment blocks, baseline date). Rules CL1-CL30 and RB4-RB6 in
-//! docs/rules/research/wave2.md; status in docs/rules/wave2-status.md.
+//! wave 2 of the rules research.
 
 use crate::engine::{
     account, check_scale, decimals, determine, determine_side, div, minor, mul, new_line, round_to, rt_for, to_group, translate_rt, Draft,

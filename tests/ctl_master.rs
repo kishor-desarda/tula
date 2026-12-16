@@ -5,6 +5,7 @@
 
 mod ctl_common;
 
+use ctl_common::*;
 use ledger_kernel::controls::master::{self, ChangeRecord, Confirm};
 use ledger_kernel::controls::sod;
 use ledger_kernel::controls::trail;
@@ -12,7 +13,6 @@ use ledger_kernel::controls::*;
 use ledger_kernel::controls::{reports, ControlsRequest};
 use ledger_kernel::sample::dec;
 use ledger_kernel::*;
-use ctl_common::*;
 
 const DEC10: Date = Date::new(2026, 12, 10);
 

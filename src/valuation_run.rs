@@ -7,8 +7,8 @@
 //! are pure functions that return requests; each request posts one document.
 
 use crate::engine::{account, decimals, material, mul, new_line, round_to, share, standard_price, Draft};
-use crate::logistics::*;
 use crate::inventory_state::{Change, InventoryRecord};
+use crate::logistics::*;
 use crate::model::*;
 use crate::po_invoice::{InvoiceLine, OrderInvoice};
 use crate::special_stock::rule;
@@ -127,7 +127,8 @@ pub(crate) fn write_down(cfg: &Config, st: &State, r: &WriteDown) -> R<Draft> {
     }
     material(cfg, &r.material)?;
     let expense = cfg.inventory.write_down_expense_account.clone().ok_or(Rejection::HeaderFieldRequired { field: "write-down expense account" })?;
-    let allowance = cfg.inventory.write_down_allowance_account.clone().ok_or(Rejection::HeaderFieldRequired { field: "write-down allowance account" })?;
+    let allowance =
+        cfg.inventory.write_down_allowance_account.clone().ok_or(Rejection::HeaderFieldRequired { field: "write-down allowance account" })?;
     account(cfg, &expense)?;
     account(cfg, &allowance)?;
     let key = record_key(&r.material, &r.plant);
@@ -154,7 +155,8 @@ pub(crate) fn write_down(cfg: &Config, st: &State, r: &WriteDown) -> R<Draft> {
         l
     };
     let lines = vec![mk(LineRole::Offsetting, &expense, a), mk(LineRole::WriteDownAllowance, &allowance, -a)];
-    let rec = InventoryRecord { allowances: vec![Change { key, before, after: (!after.local.is_zero()).then_some(after) }], ..InventoryRecord::default() };
+    let rec =
+        InventoryRecord { allowances: vec![Change { key, before, after: (!after.local.is_zero()).then_some(after) }], ..InventoryRecord::default() };
     Ok(draft(cfg, DOC_PRICE_CHANGE, r.date, format!("Write-down {} {}", r.material, r.plant), lines, vec![], rec))
 }
 

@@ -252,7 +252,8 @@ pub fn reconstruct(cfg: &Config, st: &State, top: &str) -> Vec<AvcRow> {
             rebuilt.projects.apply(d, &st.documents);
         }
     }
-    let exempt = cfg.projects.projects.get(top).and_then(|p| p.availability.as_ref()).and_then(|a| cfg.projects.availability.get(a)).map(|p| p.exempt.clone());
+    let exempt =
+        cfg.projects.projects.get(top).and_then(|p| p.availability.as_ref()).and_then(|a| cfg.projects.availability.get(a)).map(|p| p.exempt.clone());
     let exempt = exempt.unwrap_or_default();
     let sub = controlling::subtree(cfg, top);
     st.projects

@@ -1,4 +1,4 @@
-//! Partial and special asset transactions (aaco.md WP4): partial retirement, retirement-year
+//! Partial and special asset transactions (the asset spec WP4): partial retirement, retirement-year
 //! depreciation, revenue split, write-up, revaluation, grants, down payments, costs and
 //! revenue after retirement, purchase-order acquisitions.
 

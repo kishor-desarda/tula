@@ -241,7 +241,12 @@ pub fn contract_disclosure(cfg: &Config, st: &State, w: &str, from: Date, to: Da
     let before = from.add_days(-1);
     let (oa, ol) = balances(st, w, before);
     let (ca, cl) = balances(st, w, to);
-    let key = cfg.controlling.projects.get(w).and_then(|m| m.results_analysis.as_ref()).ok_or(err(ProjectsRejection::Invalid("not a project-result-valuation element")))?;
+    let key = cfg
+        .controlling
+        .projects
+        .get(w)
+        .and_then(|m| m.results_analysis.as_ref())
+        .ok_or(err(ProjectsRejection::Invalid("not a project-result-valuation element")))?;
     let upto = crate::engine::fiscal(cfg, to)?;
     let price = key.planned_revenue + ra::price_changes(st, w, upto);
     let v = controlling::ra::calculate(cfg, st, w, upto)?;

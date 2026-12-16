@@ -33,7 +33,12 @@ pub fn settle(g: &mut Group, r: &CrossCompanySettlement) -> Result<Vec<(String, 
         if !primary || v.local.is_zero() {
             continue;
         }
-        sender.push(JournalLine { account: el.clone(), amount: -v.local, controlling: Some(controlling::ControllingAssign::wbs(&r.element)), ..JournalLine::default() });
+        sender.push(JournalLine {
+            account: el.clone(),
+            amount: -v.local,
+            controlling: Some(controlling::ControllingAssign::wbs(&r.element)),
+            ..JournalLine::default()
+        });
         let mut l = JournalLine { account: el, amount: v.local, ..JournalLine::default() };
         match &r.receiver {
             controlling::Receiver::CostCenter(c) => l.cost_center = Some(c.clone()),

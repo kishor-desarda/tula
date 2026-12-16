@@ -1,4 +1,4 @@
-//! Sales-based rent from the sales tenants report (property.md part I). A letting with
+//! Sales-based rent from the sales tenants report (the property spec part I). A letting with
 //! `SalesRent` carries tiers (a rate in % on the sales above each breakpoint up to the next), an
 //! optional minimum and maximum per settlement period and an advance billed with each rent.
 //! Tenants report their sales by period (`ReportSales`, a record without value); a settlement

@@ -1,4 +1,4 @@
-//! Period close certificate (docs/assurance.md): a read-only, hashable proof about one period:
+//! Period close certificate: a read-only, hashable proof about one period:
 //!
 //! * every subledger equals its control account at period end (open items per open-item
 //!   account; with the configuration also stock per stock account and GR/IR per GR/IR

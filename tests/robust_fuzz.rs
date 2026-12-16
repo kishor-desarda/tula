@@ -1,4 +1,4 @@
-//! Hostile input never panics (docs/robustness.md).
+//! Hostile input never panics.
 //!
 //! * Every request of the area scenarios (tests/robust_scenarios) is replayed in hostile
 //!   variants on the state it was posted on: amounts at the decimal limits, zero and negative
@@ -63,6 +63,10 @@ fn robust_fuzz_configs_never_panic() {
 
 #[test]
 fn robust_fuzz_requests_nightly_only() {
+    if std::env::var("TULA_NIGHTLY").as_deref() != Ok("1") {
+        eprintln!("skipped: long nightly run; set TULA_NIGHTLY=1 to run it");
+        return;
+    }
     let mut total = FuzzStats::default();
     for seed in 100..110 {
         let out = fuzz_requests(seed, 40);
@@ -80,6 +84,10 @@ fn robust_fuzz_requests_nightly_only() {
 
 #[test]
 fn robust_fuzz_configs_nightly_only() {
+    if std::env::var("TULA_NIGHTLY").as_deref() != Ok("1") {
+        eprintln!("skipped: long nightly run; set TULA_NIGHTLY=1 to run it");
+        return;
+    }
     let out = fuzz_configs(1000, 5000);
     out.report("hostile configurations (nightly)");
     assert!(out.panics.is_empty(), "{} distinct panics", out.panics.len());

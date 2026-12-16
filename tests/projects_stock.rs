@@ -37,8 +37,10 @@ fn kernel_stock() -> Kernel {
             },
         );
     }
-    c.controlling.cost_elements
-        .insert(s("664900"), ledger_kernel::controlling::CostElement { name: s("Cost of goods sold"), category: ledger_kernel::controlling::ElementCategory::Primary });
+    c.controlling.cost_elements.insert(
+        s("664900"),
+        ledger_kernel::controlling::CostElement { name: s("Cost of goods sold"), category: ledger_kernel::controlling::ElementCategory::Primary },
+    );
     c.projects.project_stock.insert(s("PM7"), ProjectStockSettings { valuated: true });
     c.projects.project_stock.insert(s("SRV"), ProjectStockSettings { valuated: false });
     let mut k = Kernel::new(c);

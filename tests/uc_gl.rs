@@ -1,4 +1,4 @@
-//! Use cases: general ledger, period end and controls (catalogue: docs/usecases/gl.md).
+//! Use cases: general ledger, period end and controls.
 //!
 //! One test per use case that the engine covers (by its own requests or by a plain journal).
 //! Every figure is worked out by hand in the comments from the sample rates:

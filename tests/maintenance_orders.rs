@@ -177,7 +177,10 @@ fn maintenance_013_080_status_gates_and_technical_completion() {
     ok(&mut k, &install("EQ-HBM-01", "P1-MACH-01", d(2026, 4, 1)));
     create(&mut k, new_order("MO-1", "BREAKDOWN", "EQ-HBM-01", d(2026, 6, 1)));
     // Created: no actual costs, no purchase orders.
-    assert!(matches!(refused(&mut k, &issue("MO-1", d(2026, 6, 2), "M-SPN-01", "P1#NEW", "1")), Rejection::Controlling(ControllingRejection::StatusForbids { .. })));
+    assert!(matches!(
+        refused(&mut k, &issue("MO-1", d(2026, 6, 2), "M-SPN-01", "P1#NEW", "1")),
+        Rejection::Controlling(ControllingRejection::StatusForbids { .. })
+    ));
     assert_eq!(
         reason(refused(&mut k, &po("PO-1", d(2026, 6, 2), vec![service_line(10, "MO-1", "1", "15000")]))),
         "the maintenance order is not released"
@@ -661,7 +664,10 @@ fn maintenance_058_081_082_full_settlement_close_and_reopen() {
     ok(&mut k, &po("PO-7", d(2026, 6, 6), vec![service_line(10, "MO-1", "1", "3000")]));
     ok(&mut k, &status("MO-1", d(2026, 6, 20), StatusAction::TechnicallyComplete));
     // MNT-081: not closed with a balance, nor with an open purchase-order commitment.
-    assert!(matches!(refused(&mut k, &status("MO-1", d(2026, 6, 30), StatusAction::Close)), Rejection::Controlling(ControllingRejection::BalanceNotZero(_))));
+    assert!(matches!(
+        refused(&mut k, &status("MO-1", d(2026, 6, 30), StatusAction::Close)),
+        Rejection::Controlling(ControllingRejection::BalanceNotZero(_))
+    ));
     // MNT-058: full settlement at technical completion: 7,000 to CC-MACH.
     ok(&mut k, &msettle("MO-1", d(2026, 6, 30), true));
     assert_eq!(obj_bal(&k, &Obj::order("MO-1")), zero());
@@ -706,7 +712,10 @@ fn maintenance_083_collective_settlement_run() {
         assert_eq!(obj_bal(&k, &Obj::order(o)), zero());
     }
     // Nothing left: the next run has nothing to post.
-    assert!(matches!(refused(&mut k, &mreq(MaintRequest::SettleRun(SettleRun { date: d(2026, 6, 30) }))), Rejection::Controlling(ControllingRejection::NothingToPost)));
+    assert!(matches!(
+        refused(&mut k, &mreq(MaintRequest::SettleRun(SettleRun { date: d(2026, 6, 30) }))),
+        Rejection::Controlling(ControllingRejection::NothingToPost)
+    ));
 }
 
 #[test]

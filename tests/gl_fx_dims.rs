@@ -7,11 +7,11 @@
 //! Profit centres PC-A (segment SEG-1) and PC-B (SEG-2).
 
 mod dims_common;
+use dims_common::*;
 use ledger_kernel::fx_dims::HedgedRate;
 use ledger_kernel::items::ItemExtra;
 use ledger_kernel::sample::dec;
 use ledger_kernel::*;
-use dims_common::*;
 use rust_decimal::Decimal;
 
 type Row = (String, Option<String>, Option<String>, Decimal, Decimal, Decimal);

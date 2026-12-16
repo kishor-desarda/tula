@@ -303,7 +303,12 @@ fn settle(cfg: &Config, st: &State, x: &CollectorSettle) -> R<Draft> {
     if cfg.controlling.market_derivation {
         pd.controlling = Some(ControllingAssign::market(&[("product", &c.material)]));
     }
-    let out = crate::controlling::ledger_line(&prod::output_account(cfg, &c.material, &c.plant)?, -bal.local, -bal.group, Some(ControllingAssign::order(&c.collector)));
+    let out = crate::controlling::ledger_line(
+        &prod::output_account(cfg, &c.material, &c.plant)?,
+        -bal.local,
+        -bal.group,
+        Some(ControllingAssign::order(&c.collector)),
+    );
     let mut rec = ControllingRecord::new(ControllingKind::Settlement);
     rec.events.push(ControllingEvent::Settled { object: obj, full: false, local: bal.local, group: bal.group });
     let mut d = crate::controlling::draft(cfg, x.date, format!("Settlement of cost collector {} period {period}/{fy}", c.collector), rec)?;

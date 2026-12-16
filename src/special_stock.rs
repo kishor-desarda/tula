@@ -10,8 +10,8 @@
 //! valuation record of its own (`valuation::object_key`).
 
 use crate::engine::{account, decimals, determine_mod, material, mul, new_line, round_to, share, standard_price, Draft};
-use crate::logistics::*;
 use crate::inventory_state::{InventoryRecord, SettleKind, Withdrawal, WithdrawalDelta};
+use crate::logistics::*;
 use crate::model::*;
 use crate::state::State;
 use crate::valuation::{self, class_for, delta, nonzero, object_key, pd_line, stock_line};
@@ -442,8 +442,13 @@ pub(crate) fn settlement(cfg: &Config, st: &State, r: &SpecialSettlement) -> R<D
         return Err(Rejection::PartnerRequired(r.vendor_account.clone()));
     }
     let up_to = r.up_to.unwrap_or(r.date);
-    let open: Vec<(&ItemRef, &Withdrawal)> =
-        st.logistics.inventory.withdrawals.iter().filter(|(_, w)| w.vendor == r.vendor && w.date <= up_to && r.kind.is_none_or(|k| k == w.kind)).collect();
+    let open: Vec<(&ItemRef, &Withdrawal)> = st
+        .logistics
+        .inventory
+        .withdrawals
+        .iter()
+        .filter(|(_, w)| w.vendor == r.vendor && w.date <= up_to && r.kind.is_none_or(|k| k == w.kind))
+        .collect();
     let Some((_, first)) = open.first() else { return Err(Rejection::NothingToClear) };
     let cur = first.currency.clone();
     if open.iter().any(|(_, w)| w.currency != cur) {

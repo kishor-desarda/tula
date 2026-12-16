@@ -1,4 +1,4 @@
-//! Read API for compliance packs and reports (docs/localization.md): read-only views of posted
+//! Read API for compliance packs and reports: read-only views of posted
 //! documents, their tax and withholding items, and master data with its neutral attributes.
 //! Everything borrows from the configuration and state; nothing is copied and nothing changes.
 

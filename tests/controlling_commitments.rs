@@ -159,7 +159,8 @@ fn co_b11_budget_control_counts_commitments() {
     assert!(m.iter().all(|m| !m.starts_with("B11")), "{m:?}");
     let (_, m) = ok_msgs(&mut k, &matfx::po("PO-B11A", d(2026, 5, 7), vec![assigned(10, "600500", Some("IO-1"), None, "2", "12000")]));
     assert!(m.iter().any(|m| m.starts_with("B11 ")), "{m:?}");
-    let e = controlling_refusal(refused(&mut k, &matfx::po("PO-B11B", d(2026, 5, 8), vec![assigned(10, "600500", Some("IO-1"), None, "1", "17000")])));
+    let e =
+        controlling_refusal(refused(&mut k, &matfx::po("PO-B11B", d(2026, 5, 8), vec![assigned(10, "600500", Some("IO-1"), None, "1", "17000")])));
     assert_eq!(e, ControllingRejection::BudgetExceeded { object: io1(), budget: dec("100000"), assigned: dec("111000") });
     let (_, m) = ok_msgs(&mut k, &expense(d(2026, 5, 9), "10000"));
     assert!(m.iter().any(|m| m.starts_with("B11M ")), "{m:?}");
@@ -290,7 +291,10 @@ fn projects_080_planning_requisitions_on_wbs_elements() {
     ok(&mut k, &manual_rq("RQ-W1", may5, may20, "PM7.2", "3", "20000", None));
     assert_eq!(wbs_commitment(&k.config, &k.state, "PM7.2", None), dec("60000"));
     let e = projects_refusal(refused(&mut k, &manual_rq("RQ-W2", may5, may20, "PM7.3", "2", "25000", None)));
-    assert_eq!(e, ledger_kernel::projects::ProjectsRejection::BudgetExceeded { element: s("PM7"), year: None, budget: dec("100000"), assigned: dec("110000") });
+    assert_eq!(
+        e,
+        ledger_kernel::projects::ProjectsRejection::BudgetExceeded { element: s("PM7"), year: None, budget: dec("100000"), assigned: dec("110000") }
+    );
     let (_, m) = ok_msgs(&mut k, &manual_rq("RQ-W2", may5, may20, "PM7.3", "1", "25000", None));
     assert!(m.iter().any(|m| m.starts_with("PROJ-050M ")), "{m:?}");
     assert_eq!(open_commitment(&k.config, &k.state, "PM7"), dec("85000"));
@@ -348,7 +352,11 @@ fn projects_084_carry_forward_moves_planning_requisitions() {
     assert_eq!(years(&k), (dec("40000"), Decimal::ZERO));
     let cf = ok(
         &mut k,
-        &proj_req(ledger_kernel::projects::ProjectsRequest::CarryForward(CommitmentCarryForward { project: s("PM7"), date: d(2027, 4, 1), from_year: 2026 })),
+        &proj_req(ledger_kernel::projects::ProjectsRequest::CarryForward(CommitmentCarryForward {
+            project: s("PM7"),
+            date: d(2027, 4, 1),
+            from_year: 2026,
+        })),
     );
     assert!(cf.lines.is_empty());
     assert_eq!(years(&k), (Decimal::ZERO, dec("40000")));

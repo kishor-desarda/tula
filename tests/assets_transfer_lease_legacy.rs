@@ -1,4 +1,4 @@
-//! Inter-company transfer, leasing (Ind AS 116) and legacy data transfer (aaco.md WP7,
+//! Inter-company transfer, leasing (Ind AS 116) and legacy data transfer (the asset spec WP7,
 //! AST-065, 066, 100, 114 and the lease rows).
 
 mod assets_support;

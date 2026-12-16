@@ -105,7 +105,13 @@ fn materials_189_periodic_average_production_issue_trued_up_to_the_order() {
     release(&mut k, Obj::order("PO-5"), d(2026, 7, 30));
     let iss = ok(
         &mut k,
-        &ctrl_req(ControllingRequest::Issue(ComponentMovement { order: s("PO-5"), date: d(2026, 8, 1), material: s("M-100"), plant: s(PLANT), quantity: dec("5") })),
+        &ctrl_req(ControllingRequest::Issue(ComponentMovement {
+            order: s("PO-5"),
+            date: d(2026, 8, 1),
+            material: s("M-100"),
+            plant: s(PLANT),
+            quantity: dec("5"),
+        })),
     );
     assert_eq!(by_account(&iss), amounts(&[("510900", "12000"), ("441400", "-12000")]));
     stock_in(&mut k, "M-100", "10", "26000", d(2026, 8, 2));

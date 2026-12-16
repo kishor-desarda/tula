@@ -9,11 +9,11 @@
 
 mod cons_common;
 
+use cons_common::post;
+use cons_common::*;
 use ledger_kernel::consol::*;
 use ledger_kernel::consol::{Item, Step};
 use ledger_kernel::*;
-use cons_common::post;
-use cons_common::*;
 use rust_decimal::Decimal;
 use std::collections::BTreeMap;
 

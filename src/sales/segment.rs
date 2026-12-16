@@ -38,7 +38,8 @@ fn assign_segment(cfg: &Config, lines: &mut [Line], order_number: &str, o: &Sale
     }
     let m = characteristics(cfg, order_number, o, oi);
     for l in lines.iter_mut() {
-        if !cfg.controlling.cost_elements.contains_key(&l.account) || l.cost_center.is_some() || l.controlling.as_ref().is_some_and(|c| !c.is_empty()) {
+        if !cfg.controlling.cost_elements.contains_key(&l.account) || l.cost_center.is_some() || l.controlling.as_ref().is_some_and(|c| !c.is_empty())
+        {
             continue;
         }
         l.controlling = Some(crate::controlling::ControllingAssign { market: m.clone(), ..crate::controlling::ControllingAssign::default() });

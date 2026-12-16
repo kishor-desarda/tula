@@ -5,8 +5,8 @@
 //! price) at 1,200 per plate, stock 441400, M-300 on 840300, scrapping 516300, sampling 517200,
 //! inventory differences 233000. The audit (quality stock = open lots) runs after every step.
 
-mod materials_common;
 mod materials_b_common;
+mod materials_common;
 use ledger_kernel::logistics::*;
 use ledger_kernel::phys_inventory::*;
 use ledger_kernel::quality::*;
@@ -14,8 +14,8 @@ use ledger_kernel::sample::dec;
 use ledger_kernel::special_stock::{SpecialAction as A, SpecialKind as K};
 use ledger_kernel::stock_transfer::*;
 use ledger_kernel::*;
-use materials_common::*;
 use materials_b_common::*;
+use materials_common::*;
 use LineRole as L;
 
 fn kq(origins: &[(&str, LotOrigin)]) -> Kernel {
@@ -31,7 +31,9 @@ fn kq(origins: &[(&str, LotOrigin)]) -> Kernel {
             cost_center: Some(s("CC-100")),
         });
     }
-    for (b, mt) in [(Bucket::Unrestricted, "TR_QI_FREE"), (Bucket::Scrap, "GI_SCRAP"), (Bucket::Sample, "GI_SAMPLE"), (Bucket::OtherMaterial, "TR_MATERIAL")] {
+    for (b, mt) in
+        [(Bucket::Unrestricted, "TR_QI_FREE"), (Bucket::Scrap, "GI_SCRAP"), (Bucket::Sample, "GI_SAMPLE"), (Bucket::OtherMaterial, "TR_MATERIAL")]
+    {
         c.quality.decision_movements.push(DecisionMovement { bucket: b, origin: None, from: StockType::Quality, movement: s(mt) });
     }
     c.quality.recovery_account = Some(s("601000"));
@@ -41,7 +43,9 @@ fn kq(origins: &[(&str, LotOrigin)]) -> Kernel {
     let mut a = Account::new("Inventory differences", AccountKind::Gl, true);
     a.pl_type = Some(s("X"));
     c.accounts.insert(s("233000"), a);
-    for (mt, desc, kind) in [("PI_GAIN", "Physical inventory gain", MovementKind::Receipt), ("PI_LOSS", "Physical inventory loss", MovementKind::Issue)] {
+    for (mt, desc, kind) in
+        [("PI_GAIN", "Physical inventory gain", MovementKind::Receipt), ("PI_LOSS", "Physical inventory loss", MovementKind::Issue)]
+    {
         c.movement_types.insert(
             s(mt),
             MovementType {

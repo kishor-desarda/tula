@@ -1,4 +1,4 @@
-//! Quantity-level proofs (docs/assurance.md), run by `check::audit_with` when
+//! Quantity-level proofs, run by `check::audit_with` when
 //! `AuditOptions::quantities` is set. Each proof holds wherever the documents carry the data
 //! it needs; a mismatch is an audit error.
 //!

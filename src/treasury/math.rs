@@ -1,5 +1,5 @@
 //! Schedule mathematics shared by treasury instruments and leases (the treasury spec,
-//! lease.md, owner decision 1 of lease.md).
+//! the lease spec, owner decision 1 of the lease spec).
 //!
 //! Time runs on a grid of whole months from an anchor date (the same day each month, clamped to
 //! the month end). Interest compounds at grid points and is simple inside a grid interval, so a

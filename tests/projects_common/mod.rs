@@ -14,7 +14,7 @@ pub mod matfx;
 pub mod sdfx;
 
 #[allow(unused_imports)]
-pub use ctrlfx::{bal, by_account, ctrl_req, controlling_refusal, obj_bal, ok, ok_msgs, refused, release, reverse, status};
+pub use ctrlfx::{bal, by_account, controlling_refusal, ctrl_req, obj_bal, ok, ok_msgs, refused, release, reverse, status};
 #[allow(unused_imports)]
 pub use sdfx::{bill_req, billing, item, manual, order, planned, so, taxed};
 
@@ -218,7 +218,14 @@ pub fn budget(kind: BudgetKind, date: Date, lines: &[(&str, Option<i32>, &str)])
 }
 
 pub fn requisition(number: &str, date: Date, element: &str, amount: &str) -> Request {
-    proj_req(ProjectsRequest::Requisition(Requisition { number: s(number), date, element: s(element), amount: dec(amount), network: None, delivery: None }))
+    proj_req(ProjectsRequest::Requisition(Requisition {
+        number: s(number),
+        date,
+        element: s(element),
+        amount: dec(amount),
+        network: None,
+        delivery: None,
+    }))
 }
 
 /// Set the contract status and release a project (passes down to every element).

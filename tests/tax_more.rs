@@ -9,8 +9,8 @@ use ledger_kernel::tax::*;
 use ledger_kernel::tax_gst::*;
 use ledger_kernel::withholding::*;
 use ledger_kernel::*;
-use tax_common::*;
 use rust_decimal::Decimal;
+use tax_common::*;
 
 const NOV10: Date = Date::new(2026, 11, 10);
 const NOV12: Date = Date::new(2026, 11, 12);

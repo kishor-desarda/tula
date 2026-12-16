@@ -71,7 +71,10 @@ fn materials_004_036_issue_and_return_to_an_internal_order() {
     let mut k = k();
     stock_in(&mut k, "M-100", "10", "24000", d(2026, 8, 1));
     // Unknown order and two real objects are refused.
-    assert!(matches!(controlling_refusal(refused(&mut k, &assigned("GI_ORDER", d(2026, 8, 5), "3", Consumption::Order(s("IO-X"))))), ControllingRejection::Unknown { .. }));
+    assert!(matches!(
+        controlling_refusal(refused(&mut k, &assigned("GI_ORDER", d(2026, 8, 5), "3", Consumption::Order(s("IO-X"))))),
+        ControllingRejection::Unknown { .. }
+    ));
     let mut two = sm("GI_ORDER", d(2026, 8, 5), "3");
     two.cost_center = Some(s("CC-100"));
     let r = Request::Logistics(LogisticsRequest::Assigned(Box::new(AssignedMovement { movement: two, object: Consumption::Order(s("IO-1")) })));
@@ -125,7 +128,13 @@ fn materials_003_031_036_production_order_issue_and_receipt() {
     // Component issue to the production order: 2 x 2,400 = 4,800 on the order.
     let iss = ok(
         &mut k,
-        &ctrl_req(ControllingRequest::Issue(ComponentMovement { order: s("PO-7"), date: d(2026, 8, 3), material: s("M-100"), plant: s(PLANT), quantity: dec("2") })),
+        &ctrl_req(ControllingRequest::Issue(ComponentMovement {
+            order: s("PO-7"),
+            date: d(2026, 8, 3),
+            material: s("M-100"),
+            plant: s(PLANT),
+            quantity: dec("2"),
+        })),
     );
     assert_eq!(by_account(&iss), amounts(&[("510900", "4800"), ("441400", "-4800")]));
     // The same movement through the account-assigned issue with the order as object.
@@ -255,7 +264,13 @@ fn materials_006_grouped_plant_production_order() {
     // 3 plates x 2,400 = 7,200 out of 300100.
     let iss = ok(
         &mut k,
-        &ctrl_req(ControllingRequest::Issue(ComponentMovement { order: s("PO-8"), date: d(2026, 8, 3), material: s("M-100"), plant: s(PLANT), quantity: dec("3") })),
+        &ctrl_req(ControllingRequest::Issue(ComponentMovement {
+            order: s("PO-8"),
+            date: d(2026, 8, 3),
+            material: s("M-100"),
+            plant: s(PLANT),
+            quantity: dec("3"),
+        })),
     );
     assert_eq!(by_account(&iss), amounts(&[("510900", "7200"), ("300100", "-7200")]));
     // Receipt at the standard 6,000 into 792100.

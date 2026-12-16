@@ -1,4 +1,4 @@
-//! Compliance pack for the United States (stage 1, docs/localization.md).
+//! Compliance pack for the United States (stage 1).
 //!
 //! * [`Us`], the posting hook (id "us"). First rule: when the company has switched on sales
 //!   and use tax (company attribute [`SALES_TAX`] = "on"), a sales posting must name the ship-to

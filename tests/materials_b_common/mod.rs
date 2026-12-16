@@ -5,8 +5,8 @@
 #![allow(dead_code)]
 
 use super::materials_common::*;
-use ledger_kernel::logistics::*;
 use ledger_kernel::inventory_state::SpecialPrice;
+use ledger_kernel::logistics::*;
 use ledger_kernel::sample::dec;
 use ledger_kernel::special_stock::*;
 use ledger_kernel::*;

@@ -384,7 +384,11 @@ fn projects_063_material_components_of_activities() {
     assert_eq!(values(&k, "A30").commitment, dec("2490"));
     ok(
         &mut k,
-        &proj_req(ProjectsRequest::NetworkStatus(NetworkStatusChange { network: s("N2"), action: NetworkAction::TechnicallyComplete, date: d(2026, 6, 30) })),
+        &proj_req(ProjectsRequest::NetworkStatus(NetworkStatusChange {
+            network: s("N2"),
+            action: NetworkAction::TechnicallyComplete,
+            date: d(2026, 6, 30),
+        })),
     );
     assert_eq!(k.state.projects.reservations["RES-1"].open, Decimal::ZERO);
     assert_eq!(k.state.projects.reservations["RES-2"].open, Decimal::ZERO);

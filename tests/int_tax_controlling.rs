@@ -1,5 +1,5 @@
 //! Taxed journals keep their cost objects (found by the end-to-end company year,
-//! docs/HANDOVER.md "Integration gaps"): a supplier invoice entered as a journal with a GST
+//! the "integration gaps" list): a supplier invoice entered as a journal with a GST
 //! code on an expense line assigned to an internal order or project element reaches the order, as
 //! the same journal without tax does.
 

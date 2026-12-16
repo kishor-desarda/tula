@@ -1,4 +1,4 @@
-//! Assurance, second part (docs/assurance.md, the assurance spec ASR-012..015): replay of
+//! Assurance, second part (the assurance spec ASR-012..015): replay of
 //! documents posted through a compliance pack's hook and of inter-company parts changed by the
 //! group step, and the asset, tax, treasury and lease subledgers in the close certificate.
 

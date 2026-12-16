@@ -8,8 +8,8 @@ use ledger_kernel::sample::dec;
 use ledger_kernel::tax::*;
 use ledger_kernel::withholding::*;
 use ledger_kernel::*;
-use tax_common::*;
 use rust_decimal::Decimal;
+use tax_common::*;
 
 const MAY1: Date = Date::new(2026, 5, 1);
 const JUN1: Date = Date::new(2026, 6, 1);

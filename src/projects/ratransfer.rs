@@ -43,8 +43,11 @@ pub fn transferred(st: &State, wbs: &str) -> (Decimal, Decimal) {
 }
 
 pub(crate) fn run(cfg: &Config, st: &State, r: &RaTransfer) -> R<Draft> {
-    let rule =
-        cfg.projects.ra_transfer.get(&r.wbs).ok_or_else(|| err(ProjectsRejection::Unknown { what: "project-result-valuation transfer rule of", id: r.wbs.clone() }))?;
+    let rule = cfg
+        .projects
+        .ra_transfer
+        .get(&r.wbs)
+        .ok_or_else(|| err(ProjectsRejection::Unknown { what: "project-result-valuation transfer rule of", id: r.wbs.clone() }))?;
     let upto = fiscal(cfg, r.date)?;
     let v = controlling::ra::calculate(cfg, st, &r.wbs, upto)?;
     let t = |c: RaCategory| v.targets.get(&c).copied().unwrap_or_default();

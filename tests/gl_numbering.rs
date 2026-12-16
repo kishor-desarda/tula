@@ -1,10 +1,10 @@
 //! GL-105: buffered numbering for a high-volume non-legal document type.
 mod gl_common;
 
+use gl_common::*;
 use ledger_kernel::gl::numbering::{lost_numbers, LostNumbers};
 use ledger_kernel::sample::dec;
 use ledger_kernel::*;
-use gl_common::*;
 
 fn lost(n: u64) -> Context {
     Context { numbers_lost: n, ..ctx("ACCT") }

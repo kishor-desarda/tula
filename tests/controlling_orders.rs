@@ -139,7 +139,10 @@ fn co_b13_b14_b17_periodic_settlement_and_reversal() {
     assert_eq!(obj_bal(&k, &Obj::cc("CC-100")), dec("28000"));
     assert_eq!(obj_values(&k, &Obj::order("IO-1")), amounts(&[("600500", "40000"), ("736600", "-12000"), ("993300", "-28000")]));
     // Nothing new in July.
-    assert_eq!(controlling_refusal(refused(&mut k, &settle(Obj::order("IO-1"), d(2026, 7, 31), false))), ControllingRejection::NothingToSettle(Obj::order("IO-1")));
+    assert_eq!(
+        controlling_refusal(refused(&mut k, &settle(Obj::order("IO-1"), d(2026, 7, 31), false))),
+        ControllingRejection::NothingToSettle(Obj::order("IO-1"))
+    );
     ok(&mut k, &expense(d(2026, 8, 10), "10000", |x| x.order("IO-1")));
     let aug = ok(&mut k, &settle(Obj::order("IO-1"), d(2026, 8, 31), false));
     assert_eq!(by_account(&aug), amounts(&[("255700", "3000"), ("736600", "-3000")]));
@@ -175,7 +178,10 @@ fn co_b17_b48_amount_equivalence_full_and_by_cost_element() {
     assert_eq!(doc.lines.iter().filter(|l| l.account == "972400").count(), 2);
     // A rule of 50 %: periodic settlement leaves half; a full settlement is refused.
     ok(&mut k, &expense(d(2026, 6, 11), "8000", |x| x.order("IO-5")));
-    assert_eq!(controlling_refusal(refused(&mut k, &settle(Obj::order("IO-5"), d(2026, 6, 30), true))), ControllingRejection::RuleIncomplete(Obj::order("IO-5")));
+    assert_eq!(
+        controlling_refusal(refused(&mut k, &settle(Obj::order("IO-5"), d(2026, 6, 30), true))),
+        ControllingRejection::RuleIncomplete(Obj::order("IO-5"))
+    );
     ok(&mut k, &settle(Obj::order("IO-5"), d(2026, 6, 30), false));
     assert_eq!(obj_bal(&k, &Obj::order("IO-5")), dec("4000"));
     // Settlement by cost type keeps the original elements on the receiver.
@@ -262,7 +268,10 @@ fn co_b23_overhead_on_internal_order() {
     assert_eq!(doc.lines.len(), 2);
     // A second run posts only what changed.
     assert_eq!(
-        controlling_refusal(refused(&mut k, &ctrl_req(ControllingRequest::Overhead(OverheadRun { object: Obj::order("IO-4"), date: d(2026, 6, 30) })))),
+        controlling_refusal(refused(
+            &mut k,
+            &ctrl_req(ControllingRequest::Overhead(OverheadRun { object: Obj::order("IO-4"), date: d(2026, 6, 30) }))
+        )),
         ControllingRejection::NothingToPost
     );
 }

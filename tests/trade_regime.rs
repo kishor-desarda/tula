@@ -9,9 +9,9 @@ use ledger_kernel::tax::*;
 use ledger_kernel::trade::regime::*;
 use ledger_kernel::trade::*;
 use ledger_kernel::*;
+use rust_decimal::Decimal;
 use tax_common::*;
 use trade_common::*;
-use rust_decimal::Decimal;
 
 const JUL1: Date = Date::new(2026, 7, 1);
 const JUL31: Date = Date::new(2026, 7, 31);

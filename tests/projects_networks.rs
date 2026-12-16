@@ -38,7 +38,9 @@ fn projects_038_network_costing_with_external_activities_and_components() {
     let total = network_costs(&k.config, &k.state, "N1", 2026).unwrap_or_else(|e| panic!("{e:?}"));
     assert_eq!(total.plan, dec("498500"));
     // M-100 has no standard price and no stock: no price for the component.
-    c.projects.components.insert(s("N1"), vec![Component { activity: s("A10"), material: s("M-100"), plant: s("P1"), quantity: dec("1"), price: None }]);
+    c.projects
+        .components
+        .insert(s("N1"), vec![Component { activity: s("A10"), material: s("M-100"), plant: s("P1"), quantity: dec("1"), price: None }]);
     let k = Kernel::new(c);
     assert!(matches!(plan_by_activity(&k.config, &k.state, "N1", 2026), Err(Rejection::NoStandardPrice(_))));
 }

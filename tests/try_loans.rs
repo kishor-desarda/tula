@@ -7,8 +7,8 @@ use ledger_kernel::sample::dec;
 use ledger_kernel::treasury::loan::*;
 use ledger_kernel::treasury::{self, math, Accrue, TreasuryRequest as T};
 use ledger_kernel::*;
-use try_common::*;
 use rust_decimal::Decimal;
+use try_common::*;
 
 #[allow(clippy::too_many_arguments)]
 fn contract(id: &str, product: &str, cur: &str, amount: &str, rate: &str, start: Date, n: u32, repayment: Repayment) -> LoanContract {

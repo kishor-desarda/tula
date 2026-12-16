@@ -1,4 +1,4 @@
-//! Localization hook: the kernel's extension point for compliance packs (docs/localization.md).
+//! Localization hook: the kernel's extension point for compliance packs.
 //!
 //! A compliance pack implements [`Localization`]. The engine calls it on every posting made
 //! through [`crate::engine::post_localized`]: `check` before the draft is built (it may refuse

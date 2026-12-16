@@ -36,14 +36,17 @@ pub struct PreliminaryRule {
 pub(crate) fn network_object(cfg: &Config, id: &str) -> R<Obj> {
     let n = cfg.projects.networks.get(id).ok_or_else(|| err(ControllingRejection::Unknown { what: "network", id: id.to_string() }))?;
     if !n.header_assigned || !cfg.controlling.orders.contains_key(id) {
-        return Err(err(ControllingRejection::Invalid("only a network with header account assignment receives a settlement; settle to its project element")));
+        return Err(err(ControllingRejection::Invalid(
+            "only a network with header account assignment receives a settlement; settle to its project element",
+        )));
     }
     Ok(Obj::order(id))
 }
 
 /// The cost object of a general-cost-object receiver.
 pub(crate) fn cost_object(cfg: &Config, id: &str) -> R<Obj> {
-    let m = cfg.controlling.cost_objects.get(id).ok_or_else(|| err(ControllingRejection::Unknown { what: "general cost object", id: id.to_string() }))?;
+    let m =
+        cfg.controlling.cost_objects.get(id).ok_or_else(|| err(ControllingRejection::Unknown { what: "general cost object", id: id.to_string() }))?;
     if cfg.controlling.orders.contains_key(id) {
         return Err(err(ControllingRejection::Invalid("a general cost object id is also an order id")));
     }
@@ -74,8 +77,9 @@ fn rules_of<'a>(cfg: &'a Config, st: &'a State, sender: &Obj) -> R<(Vec<&'a Dist
         }
         _ => return Err(err(ControllingRejection::Invalid("only orders and project elements are settled"))),
     };
-    let profile_of =
-        |p: Option<&String>| p.and_then(|p| cfg.controlling.settlement_profiles.get(p)).ok_or_else(|| err(ControllingRejection::NotConfigured("settlement profile")));
+    let profile_of = |p: Option<&String>| {
+        p.and_then(|p| cfg.controlling.settlement_profiles.get(p)).ok_or_else(|| err(ControllingRejection::NotConfigured("settlement profile")))
+    };
     if let Some((rules, profile)) = own {
         let pre: Vec<&Distribution> = rules.iter().filter(|d| d.kind == RuleKind::Preliminary).collect();
         if !pre.is_empty() {
@@ -171,7 +175,9 @@ pub(crate) fn open<'a>(cfg: &Config, st: &'a State, sender: &Obj, upto: (i32, u3
             continue;
         }
         let Some(rec) = d.controlling.as_deref() else { continue };
-        if rec.kind != ControllingKind::Settlement || !rec.events.iter().any(|e| matches!(e, ControllingEvent::Settled { object, .. } if object == sender)) {
+        if rec.kind != ControllingKind::Settlement
+            || !rec.events.iter().any(|e| matches!(e, ControllingEvent::Settled { object, .. } if object == sender))
+        {
             continue;
         }
         if !rec.preliminary {

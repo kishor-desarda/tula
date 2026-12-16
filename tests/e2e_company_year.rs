@@ -18,10 +18,10 @@
 //! * October-December: customer pays; USD purchase revalued at 31 December; A2 sold.
 //! * March: accrual, GR/IR regrouping, last runs, statutory reports, carry forward to 2027.
 
-#[path = "controlling_common/mod.rs"]
-mod controlling_c;
 #[path = "cons_common/mod.rs"]
 mod cons_c;
+#[path = "controlling_common/mod.rs"]
+mod controlling_c;
 #[path = "materials_common/mod.rs"]
 mod materials_c;
 #[path = "sales_common/mod.rs"]
@@ -31,8 +31,8 @@ mod tax_c;
 
 use ledger_kernel::assets::{sample as ax, AssetRequest};
 use ledger_kernel::closing;
-use ledger_kernel::controlling::{self, ControllingRequest, Obj, StatusAction, VarianceCategory};
 use ledger_kernel::consol::{self, ConsConfig, Item, ItemKind, MapRule, Method};
+use ledger_kernel::controlling::{self, ControllingRequest, Obj, StatusAction, VarianceCategory};
 use ledger_kernel::controls::{Activity, Controls, Grant, Range, Role, RoleAssignment, User};
 use ledger_kernel::gl::model::{Entry, GlRequest};
 use ledger_kernel::logistics::StockType;
@@ -146,7 +146,9 @@ fn company_config() -> (Config, Vec<String>) {
         c.accounts.insert(s(no), Account { pl_type: Some(s("X")), ..chart(no) });
     }
     // Contract work is a cost type of the projects too.
-    c.controlling.cost_elements.insert(s("605000"), controlling::CostElement { name: s("Contract work"), category: controlling::ElementCategory::Primary });
+    c.controlling
+        .cost_elements
+        .insert(s("605000"), controlling::CostElement { name: s("Contract work"), category: controlling::ElementCategory::Primary });
     for a in PL {
         if let Some(x) = c.accounts.get_mut(*a) {
             x.pl_type = Some(s("X"));
@@ -616,7 +618,8 @@ fn run_year() -> Year {
     let wip = a.ok(&controlling_req(ControllingRequest::Wip(controlling::WipRun { order: s("PO-1"), date: d(2026, 8, 31) })));
     assert_eq!(by_account(&wip), amounts(&[("840600", "66000"), ("973000", "-66000")]));
     // Receipt of 10 machines at the standard 6,000.
-    let rec = a.ok(&controlling_req(ControllingRequest::Receipt(controlling::OrderReceipt { order: s("PO-1"), date: d(2026, 9, 2), quantity: dec("10") })));
+    let rec =
+        a.ok(&controlling_req(ControllingRequest::Receipt(controlling::OrderReceipt { order: s("PO-1"), date: d(2026, 9, 2), quantity: dec("10") })));
     assert_eq!(by_account(&rec), amounts(&[("840900", "60000"), ("976600", "-60000")]));
     // Month end: work in process cancelled; variances 1,200 quantity (2 hours more) and 4,800
     // remaining (overhead not in the standard) settled to price differences.

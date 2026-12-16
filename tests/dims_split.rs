@@ -5,11 +5,11 @@
 mod dims_common;
 mod sales_common;
 
+use dims_common::*;
 use ledger_kernel::dims::alloc::*;
 use ledger_kernel::dims::*;
 use ledger_kernel::sample::dec;
 use ledger_kernel::*;
-use dims_common::*;
 use rust_decimal::Decimal;
 
 fn split_kernel() -> Kernel {

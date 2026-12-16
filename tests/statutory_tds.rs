@@ -8,8 +8,8 @@ use ledger_kernel::statutory::tds::*;
 use ledger_kernel::tax::*;
 use ledger_kernel::withholding::*;
 use ledger_kernel::*;
-use tax_common::*;
 use rust_decimal::Decimal;
+use tax_common::*;
 
 #[test]
 fn sta_042_deposit_due_dates() {

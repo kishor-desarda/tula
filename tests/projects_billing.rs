@@ -60,7 +60,10 @@ fn projects_108_111_postponed_simulation_and_periodic_runs() {
     );
     ok(&mut k, &proj_req(ProjectsRequest::ResourceBilling(Box::new(june))));
     let july = run(d(2026, 7, 31), &[]);
-    assert_eq!(projects_refusal(refused(&mut k, &proj_req(ProjectsRequest::ResourceBilling(Box::new(july))))), ProjectsRejection::NothingToBill(s("SRV")));
+    assert_eq!(
+        projects_refusal(refused(&mut k, &proj_req(ProjectsRequest::ResourceBilling(Box::new(july))))),
+        ProjectsRejection::NothingToBill(s("SRV"))
+    );
 }
 
 /// Issue 82: no negative billing item. April: labour 10 h (6,000) on 943000; May: expenses

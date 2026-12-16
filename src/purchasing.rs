@@ -11,8 +11,8 @@
 //! (`InventoryRecord::purchasing`, state `InventoryState::purchasing`).
 
 use crate::engine::{account, decimals, engine_message, material, mul, new_line, round_to, Draft};
-use crate::logistics::*;
 use crate::inventory_state::{Change, InventoryRecord};
+use crate::logistics::*;
 use crate::model::*;
 use crate::state::State;
 use rust_decimal::Decimal;
@@ -534,7 +534,8 @@ fn with_purchasing(d: &mut Draft, changes: Vec<Change<Entry>>) {
 fn agreement_doc(cfg: &Config, st: &State, a: &Agreement) -> R<Draft> {
     check_agreement(cfg, st, a)?;
     let key = agreement_key(&a.number);
-    let change = Change { key, before: st.logistics.inventory.purchasing.get(&agreement_key(&a.number)).cloned(), after: Some(Entry::Agreement(a.clone())) };
+    let change =
+        Change { key, before: st.logistics.inventory.purchasing.get(&agreement_key(&a.number)).cloned(), after: Some(Entry::Agreement(a.clone())) };
     if a.kind != AgreementKind::Scheduling {
         let mut d = Draft {
             doc_type: cfg.logistics.order_doc_type(),

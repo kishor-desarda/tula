@@ -123,7 +123,7 @@ pub fn post_localized(cfg: &Config, st: &State, req: &Request, loc: &dyn crate::
 /// `post_localized` with a caller context.
 pub fn post_localized_with(cfg: &Config, st: &State, req: &Request, ctx: &Context, loc: &dyn crate::locale::Localization) -> R<Posting> {
     crate::locale::check(loc, cfg, st, req)?;
-    // The request and context as the caller gave them (replay stamp, docs/assurance.md).
+    // The request and context as the caller gave them (replay stamp).
     let (given_req, given_ctx) = (req, ctx);
     // Controls: user, groups and tolerance profile from the user master (no-op without a policy).
     let effective = crate::controls::context(cfg, ctx)?;
@@ -284,10 +284,10 @@ pub(crate) fn transaction_of(req: &Request) -> &'static str {
 
 /// Largest amount of a line in any of its three currencies (10^18): like the fixed-length
 /// amount fields of a ledger. Sums of a document's lines and account balances stay far
-/// below the decimal limit, so they cannot overflow (docs/robustness.md).
+/// below the decimal limit, so they cannot overflow.
 pub const MAX_AMOUNT: Decimal = Decimal::from_parts(0xA764_0000, 0x0DE0_B6B3, 0, false, 0);
 
-/// Largest number of digits of an internal number range (docs/robustness.md).
+/// Largest number of digits of an internal number range.
 pub const MAX_NUMBER_DIGITS: u32 = 64;
 
 /// Round half away from zero (symmetric, so reversals mirror exactly) and fix the scale.
@@ -303,7 +303,7 @@ pub fn round_to(a: Decimal, dp: u32) -> Decimal {
 pub fn decimals(cfg: &Config, cur: &str) -> R<u32> {
     let dp = cfg.currency_decimals.get(cur).copied().ok_or_else(|| Rejection::UnknownCurrency(cur.to_string()))?;
     // A decimal number carries at most 28 decimals: a currency configured with more cannot be
-    // rounded to, so it is refused rather than panicking (docs/robustness.md).
+    // rounded to, so it is refused rather than panicking.
     if dp > Decimal::MAX_SCALE {
         return Err(Rejection::Internal(format!("currency {cur} has {dp} decimals, more than {}", Decimal::MAX_SCALE)));
     }
@@ -429,7 +429,7 @@ pub fn fiscal(cfg: &Config, date: Date) -> R<(i32, u32)> {
     if !date.valid() {
         return Err(Rejection::BadDate(date));
     }
-    // Configuration and years out of range refuse instead of overflowing (docs/robustness.md):
+    // Configuration and years out of range refuse instead of overflowing:
     // a start month that does not exist, and years with no year before or after them.
     if !(1..=12).contains(&cfg.fiscal_year_start_month) {
         return Err(Rejection::Internal(format!("fiscal year start month {} is not 1 to 12", cfg.fiscal_year_start_month)));
@@ -1656,7 +1656,7 @@ pub(crate) fn finish(cfg: &Config, st: &State, mut d: Draft, transaction: &'stat
         }
         let year = if range.continuous { String::new() } else { format!("{:02}", fy.rem_euclid(100)) };
         // A width beyond any document number is a configuration error, refused before it
-        // reaches the formatter (which panics on very large widths; docs/robustness.md).
+        // reaches the formatter (which panics on very large widths).
         if range.digits > MAX_NUMBER_DIGITS {
             return Err(Rejection::Internal(format!("number range {range_type} has {} digits, more than {MAX_NUMBER_DIGITS}", range.digits)));
         }
@@ -1679,7 +1679,7 @@ pub(crate) fn finish(cfg: &Config, st: &State, mut d: Draft, transaction: &'stat
         }
     }
     // An item is cleared at most once by a document: a request listing it twice would clear
-    // it twice and break the open-item ledger (docs/robustness.md).
+    // it twice and break the open-item ledger.
     let mut seen_clears = std::collections::BTreeSet::new();
     if let Some(it) = clears.iter().find(|it| !seen_clears.insert(*it)) {
         return Err(Rejection::ItemMismatch { item: it.clone(), reason: "listed twice" });

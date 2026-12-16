@@ -7,8 +7,8 @@ use ledger_kernel::sample::dec;
 use ledger_kernel::statutory::registers::*;
 use ledger_kernel::statutory::*;
 use ledger_kernel::*;
-use tax_common::*;
 use rust_decimal::Decimal;
+use tax_common::*;
 
 fn d(y: i32, m: u32, day: u32) -> Date {
     Date::new(y, m, day)

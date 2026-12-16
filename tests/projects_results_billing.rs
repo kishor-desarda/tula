@@ -99,8 +99,11 @@ fn ent(o: &str, el: &str, l: &str, g: &str, stat: bool) -> Entry {
 type Wline = (String, Option<String>, Option<String>, Decimal, Decimal);
 
 fn wlines(doc: &Document) -> Vec<Wline> {
-    let mut v: Vec<Wline> =
-        doc.lines.iter().map(|l| (l.account.clone(), l.controlling.as_ref().and_then(|c| c.wbs.clone()), l.cost_center.clone(), l.local, l.group)).collect();
+    let mut v: Vec<Wline> = doc
+        .lines
+        .iter()
+        .map(|l| (l.account.clone(), l.controlling.as_ref().and_then(|c| c.wbs.clone()), l.cost_center.clone(), l.local, l.group))
+        .collect();
     v.sort();
     v
 }
@@ -322,7 +325,10 @@ fn projects_103_customer_down_payment_in_project_cash() {
     );
     assert_eq!(wlines(&dp), vec![wl("111400", None, None, "830000", "10000"), wl("184500", Some("PM7"), None, "-830000", "-10000")]);
     let cash = ledger_kernel::projects::periodend::project_cash(&k.config, &k.state, "PM7");
-    assert_eq!(cash, vec![ledger_kernel::projects::periodend::CashRow { fiscal_year: 2026, period: 4, incoming: dec("830000"), outgoing: Decimal::ZERO }]);
+    assert_eq!(
+        cash,
+        vec![ledger_kernel::projects::periodend::CashRow { fiscal_year: 2026, period: 4, incoming: dec("830000"), outgoing: Decimal::ZERO }]
+    );
 }
 
 /// PROJ-113, PROJ-122: the contract item 10 (FG-1) is on PM7. The sales-item strategy gives every
@@ -369,9 +375,24 @@ fn projects_113_122_settlement_to_the_sales_item_segment_and_to_material() {
 fn affiliated(code: &str, other: &str) -> Config {
     let mut c = cfg();
     c.company = s(code);
-    for (no, name) in
-        [(match &other[2..] { "01" => s("272800"), "02" => s("273000"), x => panic!("no receivable account for company {x}") }, "Receivable from affiliated company"), (match &other[2..] { "01" => s("276010"), "02" => s("276210"), x => panic!("no payable account for company {x}") }, "Payable to affiliated company")]
-    {
+    for (no, name) in [
+        (
+            match &other[2..] {
+                "01" => s("272800"),
+                "02" => s("273000"),
+                x => panic!("no receivable account for company {x}"),
+            },
+            "Receivable from affiliated company",
+        ),
+        (
+            match &other[2..] {
+                "01" => s("276010"),
+                "02" => s("276210"),
+                x => panic!("no payable account for company {x}"),
+            },
+            "Payable to affiliated company",
+        ),
+    ] {
         c.accounts.insert(no, Account { open_items: true, ..Account::new(name, AccountKind::Gl, false) });
     }
     c
@@ -382,8 +403,16 @@ fn group() -> ledger_kernel::group::Group {
     let pair = |c: &str, p: &str| PairAccounts {
         company: s(c),
         partner_company: s(p),
-        receivable: match &p[2..] { "01" => s("272800"), "02" => s("273000"), x => panic!("no receivable account for company {x}") },
-        payable: match &p[2..] { "01" => s("276010"), "02" => s("276210"), x => panic!("no payable account for company {x}") },
+        receivable: match &p[2..] {
+            "01" => s("272800"),
+            "02" => s("273000"),
+            x => panic!("no receivable account for company {x}"),
+        },
+        payable: match &p[2..] {
+            "01" => s("276010"),
+            "02" => s("276210"),
+            x => panic!("no payable account for company {x}"),
+        },
         receivable_partner: None,
         payable_partner: None,
     };

@@ -1,4 +1,4 @@
-//! Service-charge settlement (property.md part B): the operating costs of a property collected
+//! Service-charge settlement (the property spec part B): the operating costs of a property collected
 //! on the cost pool (account role `ServiceCost`, assignment = property) for a period are
 //! apportioned to its rental units by a key and, within a unit, to the lettings by the days
 //! they were let in the period. A letting with service charges is charged its share: its

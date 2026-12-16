@@ -64,7 +64,7 @@ pub(crate) fn run(cfg: &Config, st: &State, r: &GrirRegroupRun) -> R<Draft> {
     let g = cfg.grir_regroup.as_ref().ok_or(Rejection::NothingToClear)?;
     let set = cfg.inventory.regroup.clone().unwrap_or_default();
     // The regrouping already shows the expected input tax when the tax settings ask for it:
-    // asking the run for it as well would post it twice (gl.md decision 39).
+    // asking the run for it as well would post it twice (the ledger spec decision 39).
     if r.expected_tax && cfg.tax.grir_expected_tax.is_some() {
         return Err(Rejection::StockRule {
             key: "GR/IR regrouping".to_string(),

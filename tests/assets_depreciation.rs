@@ -1,4 +1,4 @@
-//! Depreciation calculation (aaco.md WP2, AST-075..099): keys, methods, period control,
+//! Depreciation calculation (the asset spec WP2, AST-075..099): keys, methods, period control,
 //! scrap value, shift, unit of production, income-tax block rules. Fiscal year April-March,
 //! period 5 = August.
 

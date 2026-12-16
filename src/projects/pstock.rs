@@ -129,7 +129,10 @@ fn billing_element(cfg: &Config, element: &str) -> String {
     if cfg.controlling.projects.get(element).is_some_and(|m| m.billing) {
         return element.to_string();
     }
-    controlling::ancestors(cfg, element).into_iter().find(|a| cfg.controlling.projects.get(a).is_some_and(|m| m.billing)).unwrap_or_else(|| element.to_string())
+    controlling::ancestors(cfg, element)
+        .into_iter()
+        .find(|a| cfg.controlling.projects.get(a).is_some_and(|m| m.billing))
+        .unwrap_or_else(|| element.to_string())
 }
 
 /// Plant price of a material (value per unit of plant stock, else its standard price).
@@ -182,7 +185,9 @@ pub(crate) fn movement(cfg: &Config, st: &State, r: &ProjectStockMovement) -> R<
             d
         }
         (A::ToOwn, true) => mv(SpecialAction::FromSpecial, &r.element)?,
-        (A::ToOwn, false) => return Err(err(ProjectsRejection::Invalid("non-valuated project stock goes back to own stock by a receipt with value"))),
+        (A::ToOwn, false) => {
+            return Err(err(ProjectsRejection::Invalid("non-valuated project stock goes back to own stock by a receipt with value")))
+        }
         (A::Issue, true) => {
             let mut d = mv(SpecialAction::Issue, &r.element)?;
             on_element(cfg, &mut d, &r.element);
@@ -243,7 +248,12 @@ pub(crate) fn movement(cfg: &Config, st: &State, r: &ProjectStockMovement) -> R<
                 let dl = controlling::dl(cfg)?;
                 let value = crate::engine::round_to(crate::engine::mul(plant_price(cfg, st, &r.material, &r.plant)?, r.quantity)?, dl);
                 let account = crate::engine::determine_mod(cfg, AutoKey::Consumption, None, None)?;
-                let mut d = draft(cfg, r.date, format!("Project stock {} to {} {}", r.element, to, r.material), ProjectsRecord::new(ProjectsKind::ProjectStock))?;
+                let mut d = draft(
+                    cfg,
+                    r.date,
+                    format!("Project stock {} to {} {}", r.element, to, r.material),
+                    ProjectsRecord::new(ProjectsKind::ProjectStock),
+                )?;
                 let rt = crate::engine::rt_for(cfg, &d.doc_type).to_string();
                 let group = crate::engine::to_group(cfg, &rt, value, value, &cfg.local_currency, r.date)?;
                 let mut cr = crate::engine::new_line(LineRole::Entered, account.clone());

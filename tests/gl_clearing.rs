@@ -6,12 +6,12 @@
 
 mod gl_common;
 
+use gl_common::*;
 use ledger_kernel::gl::glclear::{self, AutoClearRule, MatchField};
 use ledger_kernel::gl::model::*;
 use ledger_kernel::gl::runs;
 use ledger_kernel::sample::dec;
 use ledger_kernel::*;
-use gl_common::*;
 use rust_decimal::Decimal;
 
 const DEC1: Date = Date::new(2026, 12, 1);

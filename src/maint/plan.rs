@@ -356,10 +356,9 @@ pub fn completed_on(st: &State, order: &str) -> Option<Date> {
             continue;
         }
         let Some(rec) = d.controlling.as_deref() else { continue };
-        let hit = rec
-            .events
-            .iter()
-            .any(|e| matches!(e, crate::controlling::ControllingEvent::Status { object, action: StatusAction::TechnicallyComplete } if *object == target));
+        let hit = rec.events.iter().any(
+            |e| matches!(e, crate::controlling::ControllingEvent::Status { object, action: StatusAction::TechnicallyComplete } if *object == target),
+        );
         if hit {
             return Some(d.date);
         }

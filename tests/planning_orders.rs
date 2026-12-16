@@ -240,7 +240,10 @@ fn planning_080_081_085_086_090_091_092_094_095_096_097_production_order_worked_
     // Balance: 9,600 + 2,400 plates + 3,000 hours + 800 bearings - 13,400 = 2,400: the unplanned
     // plate is the quantity variance; settled to price differences.
     assert_eq!(obj_bal(&k, &Obj::order("PO-10")), dec("2400"));
-    assert_eq!(controlling::production::variances(&k.config, &k.state, "PO-10").expect("variances"), vars(&[(VarianceCategory::InputQuantity, "2400")]));
+    assert_eq!(
+        controlling::production::variances(&k.config, &k.state, "PO-10").expect("variances"),
+        vars(&[(VarianceCategory::InputQuantity, "2400")])
+    );
     let st = ok(&mut k, &prod_req(ProductionRequest::Settle(od("PO-10", d(2026, 8, 31)))));
     assert_eq!(by_account(&st), amounts(&[("333300", "2400"), ("976600", "-2400")]));
 
@@ -318,7 +321,10 @@ fn planning_086_093_097_098_104_103_014_012_rules_postprocessing_quantity_change
     assert_eq!(msgs, vec![s("PLN-093 order PO-21: backflush failed for M-200 4, kept for postprocessing")]);
     assert!(!cf.lines.iter().any(|l| l.material.as_deref() == Some("M-200")));
     assert_eq!(plan(&k, "PO-21").failed, [(2, dec("4"))].into_iter().collect());
-    assert_eq!(rule_reason(refused(&mut k, &prod_req(ProductionRequest::Postprocess(od("PO-20", d(2026, 8, 13)))))), "no failed backflush to postprocess");
+    assert_eq!(
+        rule_reason(refused(&mut k, &prod_req(ProductionRequest::Postprocess(od("PO-20", d(2026, 8, 13)))))),
+        "no failed backflush to postprocess"
+    );
     // Still no stock: the postprocessing is refused and the quantity stays.
     assert!(matches!(refused(&mut k, &prod_req(ProductionRequest::Postprocess(od("PO-21", d(2026, 8, 13))))), Rejection::InsufficientStock { .. }));
     // 4 bearings arrive at 100: the postprocessing issues 4 x 100 = 400 to the order.
@@ -335,7 +341,8 @@ fn planning_086_093_097_098_104_103_014_012_rules_postprocessing_quantity_change
     assert_eq!(plan(&k, "PO-21").reservations[1].withdrawn, dec("4"));
     // PLN-014: receipt beyond the 10 % tolerance refused (1 piece: limit 1.1, the automatic
     // receipt took 1, 0.1 open).
-    let rc = |q: &str| prod_req(ProductionRequest::Receive(ReceiveOutput { order: s("PO-21"), date: d(2026, 8, 12), material: None, quantity: dec(q) }));
+    let rc =
+        |q: &str| prod_req(ProductionRequest::Receive(ReceiveOutput { order: s("PO-21"), date: d(2026, 8, 12), material: None, quantity: dec(q) }));
     assert_eq!(rule_reason(refused(&mut k, &rc("1.2"))), "receipt of 1.2 above the open 0.1 (tolerance 10 %)");
     // PLN-103: technically complete: its reservations no longer demand.
     assert!(open_reservations(&k.state).iter().any(|(o, _)| *o == "PO-20"));
@@ -488,8 +495,10 @@ fn planning_027_045_047_083_084_099_100_101_102_co_products_joint_cost_by_produc
     assert_eq!(obj_values(&k, &Obj::order("PO-30")).get("993300").copied(), Some(dec("300")));
     // PLN-100/PLN-101: pulp 2 at 3,050, lignin 4 at its standard 200, bark 2 at the planned 50:
     // each credits the order.
-    let r1 =
-        ok(&mut k, &prod_req(ProductionRequest::Receive(ReceiveOutput { order: s("PO-30"), date: d(2026, 8, 20), material: None, quantity: dec("2") })));
+    let r1 = ok(
+        &mut k,
+        &prod_req(ProductionRequest::Receive(ReceiveOutput { order: s("PO-30"), date: d(2026, 8, 20), material: None, quantity: dec("2") })),
+    );
     assert_eq!(by_account(&r1), amounts(&[("840900", "6100"), ("976600", "-6100")]));
     let r2 = ok(&mut k, &receive_out("PO-30", "LIGNIN", "4"));
     assert_eq!(by_account(&r2), amounts(&[("840900", "800"), ("976600", "-800")]));
@@ -534,8 +543,10 @@ fn planning_027_045_047_083_084_099_100_101_102_co_products_joint_cost_by_produc
     ok(&mut k2, &create_pulp("PO-31", seg.clone()));
     assert_eq!(plan(&k2, "PO-31").segment, seg);
     release(&mut k2, Obj::order("PO-31"), d(2026, 8, 3));
-    let gr =
-        ok(&mut k2, &prod_req(ProductionRequest::Receive(ReceiveOutput { order: s("PO-31"), date: d(2026, 8, 20), material: None, quantity: dec("1") })));
+    let gr = ok(
+        &mut k2,
+        &prod_req(ProductionRequest::Receive(ReceiveOutput { order: s("PO-31"), date: d(2026, 8, 20), material: None, quantity: dec("1") })),
+    );
     assert_eq!(by_account(&gr), amounts(&[("840900", "3050"), ("976600", "-3050")]));
     assert!(gr.lines.iter().any(|l| l.account == "976600" && l.controlling.as_ref().and_then(|c| c.order.as_deref()) == Some("PO-31")));
     let key = ledger_kernel::valuation::object_key(PLANT, ledger_kernel::valuation::SALES_ORDER, "SO-1/10");
@@ -666,8 +677,9 @@ fn planning_104_quantity_increase_recosts_the_order() {
     ok(&mut k, &create_fg("PO-60", "2", Segment::Plant, d(2026, 8, 3)));
     release(&mut k, Obj::order("PO-60"), d(2026, 8, 3));
     // Order of 2: labour 1 h setup + 2 x 2 h = 5 h, 2.5 h per machine.
-    let lab =
-        |k: &Kernel| k.state.controlling.production["PO-60"].order.plan.iter().find(|i| matches!(i.resource, Resource::Activity { .. })).map(|i| i.quantity);
+    let lab = |k: &Kernel| {
+        k.state.controlling.production["PO-60"].order.plan.iter().find(|i| matches!(i.resource, Resource::Activity { .. })).map(|i| i.quantity)
+    };
     assert_eq!(lab(&k), Some(dec("2.5")));
     // A receipt of 3 is above the order quantity.
     assert_eq!(rule_reason(refused(&mut k, &receive_fg("PO-60", "3", d(2026, 8, 10)))), "receipt of 3 above the open 2.2 (tolerance 10 %)");
@@ -690,7 +702,8 @@ fn planning_104_quantity_increase_recosts_the_order() {
     let gr = ok(&mut k, &receive_fg("PO-60", "4", d(2026, 8, 10)));
     assert_eq!(by_account(&gr), amounts(&[("840900", "26800"), ("976600", "-26800")]));
     // Not below the quantity delivered.
-    let e = refused(&mut k, &prod_req(ProductionRequest::ChangeQuantity(ChangeQuantity { order: s("PO-60"), date: d(2026, 8, 11), quantity: dec("3") })));
+    let e =
+        refused(&mut k, &prod_req(ProductionRequest::ChangeQuantity(ChangeQuantity { order: s("PO-60"), date: d(2026, 8, 11), quantity: dec("3") })));
     assert_eq!(rule_reason(e), "quantity below the quantity delivered");
 }
 
@@ -718,8 +731,10 @@ fn planning_104_quantity_change_rescales_co_products() {
     assert_eq!(per_ton(&k), (Some(dec("-2")), Some(dec("-1")), dec("3050")));
     // The receipt of 1 t posts at the standard 3,050.
     release(&mut k, Obj::order("PO-90"), d(2026, 8, 5));
-    let r =
-        ok(&mut k, &prod_req(ProductionRequest::Receive(ReceiveOutput { order: s("PO-90"), date: d(2026, 8, 20), material: None, quantity: dec("1") })));
+    let r = ok(
+        &mut k,
+        &prod_req(ProductionRequest::Receive(ReceiveOutput { order: s("PO-90"), date: d(2026, 8, 20), material: None, quantity: dec("1") })),
+    );
     assert_eq!(by_account(&r), amounts(&[("840900", "3050"), ("976600", "-3050")]));
 }
 
@@ -928,7 +943,8 @@ fn planning_083_non_stock_item_bought_for_the_order() {
     release(&mut k, Obj::order("PO-80"), d(2026, 8, 3));
     // Purchase order from the source (V-4, 2 x 1,500), assigned to the order; its receipt
     // charges the order: Dr consumption 510900 on PO-80 3,000, Cr GR/IR 3,000.
-    let buy = |po: &str| prod_req(ProductionRequest::Purchase(OrderPurchase { order: s("PO-80"), material: s("NSK"), po: s(po), date: d(2026, 8, 4) }));
+    let buy =
+        |po: &str| prod_req(ProductionRequest::Purchase(OrderPurchase { order: s("PO-80"), material: s("NSK"), po: s(po), date: d(2026, 8, 4) }));
     ok(&mut k, &buy("PO-NS-1"));
     let line: ledger_kernel::po_receipt::ReceiptLine =
         serde_json::from_value(serde_json::json!({"po": "PO-NS-1", "item": 10, "quantity": "2"})).expect("receipt line");
@@ -945,7 +961,8 @@ fn planning_083_non_stock_item_bought_for_the_order() {
     assert_eq!(by_account(&gr), amounts(&[("510900", "3000"), ("270200", "-3000")]));
     assert_eq!(obj_bal(&k, &Obj::order("PO-80")), dec("3000"));
     assert_eq!(rule_reason(refused(&mut k, &buy("PO-NS-2"))), "non-stock item NSK already ordered");
-    let other = prod_req(ProductionRequest::Purchase(OrderPurchase { order: s("PO-80"), material: s("M-100"), po: s("PO-NS-3"), date: d(2026, 8, 4) }));
+    let other =
+        prod_req(ProductionRequest::Purchase(OrderPurchase { order: s("PO-80"), material: s("M-100"), po: s("PO-NS-3"), date: d(2026, 8, 4) }));
     assert_eq!(rule_reason(refused(&mut k, &other)), "not a non-stock item of the order");
 }
 
@@ -1442,9 +1459,14 @@ fn stage(order: &str, item: u32, quantity: Option<&str>) -> Request {
 fn planning_105_staging_to_the_production_supply_area() {
     use ledger_kernel::logistics::{StockKey, StockType, TransferPosting};
     let mut c = cfg();
-    c.logistics.transfer_postings.insert(s("TR_LOCATION"), TransferPosting { description: s("Storage location to storage location"), from: None, to: None });
-    c.planning.staging =
-        Some(staging::StagingSettings { movement_type: s("TR_LOCATION"), from: s("MAIN"), supply_areas: [(s("WC-1"), s("PSA1"))].into_iter().collect() });
+    c.logistics
+        .transfer_postings
+        .insert(s("TR_LOCATION"), TransferPosting { description: s("Storage location to storage location"), from: None, to: None });
+    c.planning.staging = Some(staging::StagingSettings {
+        movement_type: s("TR_LOCATION"),
+        from: s("MAIN"),
+        supply_areas: [(s("WC-1"), s("PSA1"))].into_iter().collect(),
+    });
     let mut k = Kernel::new(c);
     stock_at(&mut k, "M-100", "MAIN", "10", "24000");
     stock_in(&mut k, "M-200", "20", "2000", d(2026, 4, 10));
@@ -1577,8 +1599,12 @@ fn planning_106_batch_valued_moving_price_component_is_planned_at_the_plant_summ
     batch_in(&mut k, "M-100", "B-02", "5", "13000");
     assert_eq!(k.state.stock_of("M-100", PLANT).quantity, Decimal::ZERO);
     ok(&mut k, &create_fg("PO-91", "2", Segment::Plant, d(2026, 8, 3)));
-    let price =
-        k.state.controlling.production["PO-91"].order.plan.iter().find(|i| i.resource == Resource::Material(s("M-100"))).map(|i| (i.quantity, i.price));
+    let price = k.state.controlling.production["PO-91"]
+        .order
+        .plan
+        .iter()
+        .find(|i| i.resource == Resource::Material(s("M-100")))
+        .map(|i| (i.quantity, i.price));
     assert_eq!(price, Some((dec("2"), dec("2525"))));
     ok(&mut k, &prod_req(ProductionRequest::Release(od("PO-91", d(2026, 8, 3)))));
     let iss = ok(
@@ -2505,7 +2531,10 @@ fn planning_100_moving_price_co_product_variance_to_stock_by_coverage() {
         ok(&mut k, &create_pulp("PO-41", Segment::Plant));
         release(&mut k, Obj::order("PO-41"), d(2026, 8, 3));
         ok(&mut k, &prod_req(ProductionRequest::Issue(withdraw("PO-41", Some(1), None, "2", d(2026, 8, 4)))));
-        ok(&mut k, &prod_req(ProductionRequest::Receive(ReceiveOutput { order: s("PO-41"), date: d(2026, 8, 20), material: None, quantity: dec("2") })));
+        ok(
+            &mut k,
+            &prod_req(ProductionRequest::Receive(ReceiveOutput { order: s("PO-41"), date: d(2026, 8, 20), material: None, quantity: dec("2") })),
+        );
         let r = ok(&mut k, &receive_out("PO-41", "LIGNIN", "4"));
         assert_eq!(by_account(&r), amounts(&[("840900", "800"), ("976600", "-800")]));
         let gi = Request::GoodsMovement(GoodsMovement {
@@ -2566,8 +2595,11 @@ fn planning_100_mm_100_co_product_loop_solved_by_iteration() {
         k.config.accounts.insert(s(no), a);
         k.config.controlling.exempt_accounts.insert(s(no));
     }
-    k.config.materials_options.actual_costing =
-        Some(ledger_kernel::materials_ext::actual::ActualCosting { offset_account: s("335700"), consumption_account: s("511800"), ..Default::default() });
+    k.config.materials_options.actual_costing = Some(ledger_kernel::materials_ext::actual::ActualCosting {
+        offset_account: s("335700"),
+        consumption_account: s("511800"),
+        ..Default::default()
+    });
     ok(&mut k, &create_pulp("PO-40", Segment::Plant));
     release(&mut k, Obj::order("PO-40"), d(2026, 8, 3));
     let gr = Request::GoodsReceipt(GoodsReceipt {

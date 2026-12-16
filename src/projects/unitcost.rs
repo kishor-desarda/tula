@@ -63,8 +63,13 @@ pub(crate) fn post(cfg: &Config, st: &State, u: &UnitCosting) -> R<Draft> {
         if cfg.controlling.cost_elements.get(&el).is_some_and(|c| c.category.revenue()) {
             return Err(err(ProjectsRejection::Invalid("unit costing plans costs, not revenue")));
         }
-        let before: Decimal =
-            st.projects.plan.iter().filter(|((e, v, y, _, c), _)| *e == u.element && *v == u.version && *y == year && *c == el).map(|(_, a)| *a).sum();
+        let before: Decimal = st
+            .projects
+            .plan
+            .iter()
+            .filter(|((e, v, y, _, c), _)| *e == u.element && *v == u.version && *y == year && *c == el)
+            .map(|(_, a)| *a)
+            .sum();
         let delta = total - before;
         if !delta.is_zero() {
             lines.push(PlanLine { element: u.element.clone(), fiscal_year: year, period: None, cost_element: el, amount: delta });

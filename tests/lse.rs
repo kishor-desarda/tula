@@ -8,8 +8,8 @@ use ledger_kernel::lease::{self, *};
 use ledger_kernel::sample::dec;
 use ledger_kernel::treasury::math;
 use ledger_kernel::*;
-use try_common::*;
 use rust_decimal::Decimal;
+use try_common::*;
 
 const APR1: Date = Date::new(2026, 4, 1);
 
@@ -437,7 +437,7 @@ fn remaining_after_12() -> Vec<(Date, Decimal)> {
     office().schedule(2).unwrap().into_iter().filter(|f| f.0 > month(12)).collect()
 }
 
-/// LSE-010: non-lease components are separated (lease.md decision 3): the contract carries the
+/// LSE-010: non-lease components are separated (the lease spec decision 3): the contract carries the
 /// lease payments only (liability 32,19,629.58); combining maintenance of 20 % into the
 /// payments (practical expedient) gives 38,63,555.50.
 #[test]
@@ -586,7 +586,7 @@ fn lse_021_foreign_currency_lease() {
     assert_eq!(bal(&k, "146300") + bal(&k, "147010"), Decimal::ZERO);
     assert!(k.state.lease.items["SRV-USD"].closed.is_some());
     // A lessor's finance lease in a foreign currency is still refused (operating leases are
-    // allowed since the real-estate build, property.md).
+    // allowed since the real-estate build, the property spec).
     let let_usd = LeaseContract {
         id: s("LET-USD"),
         role: LeaseRole::LessorFinance,

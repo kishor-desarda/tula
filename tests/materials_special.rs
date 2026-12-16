@@ -2,15 +2,15 @@
 //! 073, 074). The audit runs after every step: buckets add up, liability accounts equal the
 //! open withdrawals, stock accounts equal the valuation records (by their own class).
 
-mod materials_common;
 mod materials_b_common;
-use ledger_kernel::logistics::*;
+mod materials_common;
 use ledger_kernel::inventory_state::SettleKind;
+use ledger_kernel::logistics::*;
 use ledger_kernel::sample::dec;
 use ledger_kernel::special_stock::{Component, SpecialAction as A, SpecialKind as K, SubcontractAdjustment};
 use ledger_kernel::*;
-use materials_common::*;
 use materials_b_common::*;
+use materials_common::*;
 use LineRole as L;
 
 fn withdraw(date: Date, mat: &str, qty: &str) -> Request {

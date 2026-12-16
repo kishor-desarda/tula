@@ -36,10 +36,19 @@ fn projects_004_account_assignment_element() {
         m.settlement = vec![ctrlfx::pct(Receiver::Wbs(s("PM7")), "100")];
     }
     start(&mut k, "PM7", d(2026, 4, 1));
-    assert_eq!(controlling_err(refused(&mut k, &cost(d(2026, 5, 5), "600500", "10000", "PM7"))), ControllingRejection::NotAccountAssignment(s("PM7")));
-    assert_eq!(projects_refusal(refused(&mut k, &requisition("RQ-1", d(2026, 5, 5), "PM7", "10000"))), ProjectsRejection::NotAccountAssignment(s("PM7")));
+    assert_eq!(
+        controlling_err(refused(&mut k, &cost(d(2026, 5, 5), "600500", "10000", "PM7"))),
+        ControllingRejection::NotAccountAssignment(s("PM7"))
+    );
+    assert_eq!(
+        projects_refusal(refused(&mut k, &requisition("RQ-1", d(2026, 5, 5), "PM7", "10000"))),
+        ProjectsRejection::NotAccountAssignment(s("PM7"))
+    );
     ok(&mut k, &cost(d(2026, 5, 5), "600500", "10000", "PM7.1"));
-    assert_eq!(projects_refusal(refused(&mut k, &ctrlfx::settle(wbs_obj("PM7.1"), d(2026, 5, 31), false))), ProjectsRejection::NotAccountAssignment(s("PM7")));
+    assert_eq!(
+        projects_refusal(refused(&mut k, &ctrlfx::settle(wbs_obj("PM7.1"), d(2026, 5, 31), false))),
+        ProjectsRejection::NotAccountAssignment(s("PM7"))
+    );
     ok(&mut k, &ctrlfx::journal(d(2026, 5, 20), vec![ctrlfx::l("111400", "50000"), ctrlfx::l("860500", "-50000").wbs("PM7")]));
     assert_eq!(bal(&k, "860500"), dec("-50000"));
 }
@@ -59,7 +68,10 @@ fn projects_007_statistical_element() {
     assert_eq!(obj_bal(&k, &wbs_obj("PM7.4")), Decimal::ZERO);
     let stat: Decimal = k.state.controlling.statistical.iter().filter(|((o, _, _), _)| *o == wbs_obj("PM7.4")).map(|(_, v)| v.local).sum();
     assert_eq!(stat, dec("50000"));
-    assert_eq!(controlling_err(refused(&mut k, &ctrlfx::settle(wbs_obj("PM7.4"), d(2026, 5, 31), true))), ControllingRejection::NothingToSettle(wbs_obj("PM7.4")));
+    assert_eq!(
+        controlling_err(refused(&mut k, &ctrlfx::settle(wbs_obj("PM7.4"), d(2026, 5, 31), true))),
+        ControllingRejection::NothingToSettle(wbs_obj("PM7.4"))
+    );
     assert!(system_statuses(&k.config, &k.state, "PM7.4").contains(&"statistical"));
 }
 
@@ -97,7 +109,10 @@ fn projects_025_separate_locks() {
     start(&mut k, "PM7", d(2026, 4, 1));
     ok(&mut k, &flag("PM7.2", Flag::Lock(LockKind::AccountAssignment), true, d(2026, 5, 1)));
     let e = projects_refusal(refused(&mut k, &cost(d(2026, 5, 5), "600500", "10000", "PM7.2")));
-    assert_eq!(e, ProjectsRejection::SystemStatusForbids { element: s("PM7.2"), status: "locked for account assignment", transaction: Business::Actual });
+    assert_eq!(
+        e,
+        ProjectsRejection::SystemStatusForbids { element: s("PM7.2"), status: "locked for account assignment", transaction: Business::Actual }
+    );
     ok(&mut k, &cost(d(2026, 5, 5), "600500", "10000", "PM7.1"));
     ok(&mut k, &flag("PM7.2", Flag::Lock(LockKind::AccountAssignment), false, d(2026, 5, 6)));
     ok(&mut k, &cost(d(2026, 5, 6), "600500", "20000", "PM7.2"));
@@ -107,7 +122,10 @@ fn projects_025_separate_locks() {
     ok(&mut k, &cost(d(2026, 5, 8), "600500", "5000", "PM7.3"));
     ok(&mut k, &flag("PM7", Flag::Lock(LockKind::AccountAssignment), true, d(2026, 5, 9)));
     let e = projects_refusal(refused(&mut k, &cost(d(2026, 5, 10), "600500", "5000", "PM7.3")));
-    assert_eq!(e, ProjectsRejection::SystemStatusForbids { element: s("PM7.3"), status: "locked for account assignment", transaction: Business::Actual });
+    assert_eq!(
+        e,
+        ProjectsRejection::SystemStatusForbids { element: s("PM7.3"), status: "locked for account assignment", transaction: Business::Actual }
+    );
     assert_eq!(obj_bal(&k, &wbs_obj("PM7.2")), dec("20000"));
 }
 
@@ -171,7 +189,9 @@ fn projects_029_settlement_rule_required() {
 fn projects_030_064_network_status_and_technical_completion() {
     let mut k = kernel();
     let st = |k: &Kernel| network::network_status(&k.config, &k.state, "N1");
-    let net = |a: NetworkAction, day: u32| proj_req(ProjectsRequest::NetworkStatus(NetworkStatusChange { network: s("N1"), action: a, date: d(2026, 6, day) }));
+    let net = |a: NetworkAction, day: u32| {
+        proj_req(ProjectsRequest::NetworkStatus(NetworkStatusChange { network: s("N1"), action: a, date: d(2026, 6, day) }))
+    };
     let conf = |a: &str, h: &str, fin: bool| {
         proj_req(ProjectsRequest::Confirm(ActivityConfirmation {
             date: d(2026, 5, 20),
@@ -202,7 +222,10 @@ fn projects_030_064_network_status_and_technical_completion() {
     ok(&mut k, &conf("A10", "5", true));
     ok(&mut k, &conf("A20", "8", true));
     assert_eq!(st(&k), Some(NetworkStatus::FinallyConfirmed));
-    assert_eq!(projects_refusal(refused(&mut k, &net(NetworkAction::Close, 1))), ProjectsRejection::Invalid("a network is closed after technical completion"));
+    assert_eq!(
+        projects_refusal(refused(&mut k, &net(NetworkAction::Close, 1))),
+        ProjectsRejection::Invalid("a network is closed after technical completion")
+    );
     let tech_complete = ok(&mut k, &net(NetworkAction::TechnicallyComplete, 1));
     assert_eq!(st(&k), Some(NetworkStatus::TechnicallyComplete));
     assert_eq!(commit::commitment_of(&k.config, &k.state, "PM7.1", None), Decimal::ZERO);
@@ -251,7 +274,9 @@ fn projects_008_113_settlement_rule_generation() {
 fn issue_87_network_status_reversal_latest_first() {
     let mut k = kernel();
     let st = |k: &Kernel| network::network_status(&k.config, &k.state, "N1");
-    let net = |a: NetworkAction, day: u32| proj_req(ProjectsRequest::NetworkStatus(NetworkStatusChange { network: s("N1"), action: a, date: d(2026, 6, day) }));
+    let net = |a: NetworkAction, day: u32| {
+        proj_req(ProjectsRequest::NetworkStatus(NetworkStatusChange { network: s("N1"), action: a, date: d(2026, 6, day) }))
+    };
     start(&mut k, "PM7", d(2026, 4, 1));
     let a = ok(&mut k, &net(NetworkAction::TechnicallyComplete, 1));
     let b = ok(&mut k, &net(NetworkAction::Close, 2));

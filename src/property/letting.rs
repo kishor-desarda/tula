@@ -1,4 +1,4 @@
-//! Letting of rental units (property.md part A). The rental contract is the lease module's
+//! Letting of rental units (the property spec part A). The rental contract is the lease module's
 //! lessor operating lease; this module adds the unit, the deposit received, incentives,
 //! service-charge advances, modification and termination.
 

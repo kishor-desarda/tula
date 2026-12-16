@@ -1,4 +1,4 @@
-//! Investment property (property.md part C). Cost model: the property is an asset of the asset
+//! Investment property (the property spec part C). Cost model: the property is an asset of the asset
 //! register (its class carries the investment-property accounts; the depreciation run
 //! depreciates it); transfers to and from owner-occupied property and inventory are at carrying
 //! amount and fair values are recorded for the disclosure. Fair value model (company option):

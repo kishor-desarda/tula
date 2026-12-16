@@ -1,4 +1,4 @@
-//! Output tax on the sale of used capital goods through the tax module (aaco.md AST-117,
+//! Output tax on the sale of used capital goods through the tax module (the asset spec AST-117,
 //! decisions 21 and 22; follows AST-058 and AST-116): with `SaleTax::used_goods` the tax
 //! code (given or determined) decides heads and accounts, and the tax payable is the higher of
 //! the tax on the sale value by the code and the input tax credit taken reduced by the
@@ -19,10 +19,10 @@
 //! credit is reduced by 5 %: 1,08,000 x 95 % = 1,02,600.
 
 mod assets_support;
+use assets_support::*;
 use ledger_kernel::tax::*;
 use ledger_kernel::tax_gst::{self, ReturnSelection};
 use ledger_kernel::{Account, AccountKind, AccountRule, AutoKey};
-use assets_support::*;
 
 fn comp(key: &str, head: &str, rate: &str) -> TaxComponent {
     TaxComponent {

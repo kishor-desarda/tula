@@ -23,8 +23,8 @@
 //! receipt.
 
 use crate::engine::{decimals, mul, round_to};
-use crate::logistics::*;
 use crate::inventory_state::{SettleKind, Withdrawal, WithdrawalDelta};
+use crate::logistics::*;
 use crate::model::*;
 use crate::po_receipt::{Ctx, Out};
 use crate::state::State;

@@ -23,8 +23,11 @@ const MONTHS: u32 = 12;
 
 /// Planned interest per element for a plan run (lines to plan, differences only).
 pub(crate) fn interest_lines(cfg: &Config, st: &State, r: &planrun::PlanRun) -> R<Vec<PlanLine>> {
-    let p =
-        cfg.projects.interest.get(&r.project).ok_or_else(|| err(ProjectsRejection::Unknown { what: "interest profile of project", id: r.project.clone() }))?;
+    let p = cfg
+        .projects
+        .interest
+        .get(&r.project)
+        .ok_or_else(|| err(ProjectsRejection::Unknown { what: "interest profile of project", id: r.project.clone() }))?;
     let dl = controlling::dl(cfg)?;
     let n = MONTHS;
     let mut by_receiver: BTreeMap<String, Decimal> = BTreeMap::new();

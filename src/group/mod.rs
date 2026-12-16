@@ -110,7 +110,7 @@ pub struct Group {
     /// Caller context used for every posting of the group (users, groups, today).
     pub context: Context,
     /// Request log of the postings of companies that keep replayable postings
-    /// (`assurance.replay`): company and log entry, in posting order (docs/assurance.md).
+    /// (`assurance.replay`): company and log entry, in posting order.
     pub replay_log: Vec<(String, crate::assurance::replay::LogEntry)>,
 }
 

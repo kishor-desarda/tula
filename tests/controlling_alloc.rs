@@ -116,8 +116,11 @@ fn co_b21_b22_b61_activity_allocation_and_actual_price() {
     assert_eq!(obj_values(&k, &Obj::cc("CC-PROD")), amounts(&[("943000", "-7500")]));
     // Actual costs of the cost centre 9,000 for 12.5 hours: actual price 720.
     expense(&mut k, "CC-PROD", "9000", d(2026, 5, 25));
-    let reval =
-        ctrl_req(ControllingRequest::ActivityPriceRevaluation(alloc::PriceRevaluation { cost_center: s("CC-PROD"), activity: s("LAB"), date: d(2026, 5, 31) }));
+    let reval = ctrl_req(ControllingRequest::ActivityPriceRevaluation(alloc::PriceRevaluation {
+        cost_center: s("CC-PROD"),
+        activity: s("LAB"),
+        date: d(2026, 5, 31),
+    }));
     ok(&mut k, &reval);
     assert_eq!(obj_values(&k, &Obj::cc("CC-100")), amounts(&[("943000", "7200")]));
     assert_eq!(obj_values(&k, &Obj::order("IO-1")), amounts(&[("943000", "1800")]));
@@ -227,7 +230,8 @@ fn issue_95_cost_only_documents_within_amount_limit() {
     assert!(matches!(refused(&mut k, &rp), Rejection::Overflow));
     assert!(matches!(refused(&mut k, &rp), Rejection::Overflow));
     // Key figures: above the limit refused; at the limit and then at minus the limit accepted.
-    let kf = |v: Decimal| ctrl_req(ControllingRequest::KeyFigure(KeyFigure { object: Obj::cc("CC-100"), key: s("EMP"), date: d(2026, 5, 31), value: v }));
+    let kf =
+        |v: Decimal| ctrl_req(ControllingRequest::KeyFigure(KeyFigure { object: Obj::cc("CC-100"), key: s("EMP"), date: d(2026, 5, 31), value: v }));
     assert!(matches!(refused(&mut k, &kf(Decimal::MAX)), Rejection::Overflow));
     assert!(matches!(refused(&mut k, &kf(Decimal::MIN)), Rejection::Overflow));
     let limit = dec("1000000000000000000");
@@ -263,7 +267,11 @@ fn two_activity_types(mch_element: &str, order: &[&str]) -> Kernel {
     for act in order {
         ok(
             &mut k,
-            &ctrl_req(ControllingRequest::ActivityPriceRevaluation(alloc::PriceRevaluation { cost_center: s("CC-PROD"), activity: s(act), date: d(2026, 5, 31) })),
+            &ctrl_req(ControllingRequest::ActivityPriceRevaluation(alloc::PriceRevaluation {
+                cost_center: s("CC-PROD"),
+                activity: s(act),
+                date: d(2026, 5, 31),
+            })),
         );
     }
     k

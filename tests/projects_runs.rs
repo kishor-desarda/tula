@@ -231,7 +231,10 @@ fn projects_056_061_065_header_assigned_network() {
     ok(&mut k, &ctrlfx::journal(d(2026, 5, 6), vec![ctrlfx::l("510900", "30000").order("N2"), ctrlfx::l("111400", "-30000")]));
     ok(&mut k, &ctrlfx::journal(d(2026, 5, 7), vec![ctrlfx::l("600500", "8000").order("N2"), ctrlfx::l("111400", "-8000")]));
     ok(&mut k, &ctrl_req(ControllingRequest::Overhead(OverheadRun { object: Obj::order("N2"), date: d(2026, 5, 31) })));
-    assert_eq!(ctrlfx::obj_values(&k, &Obj::order("N2")), amounts(&[("510900", "30000"), ("600500", "8000"), ("941000", "3000"), ("943000", "12000")]));
+    assert_eq!(
+        ctrlfx::obj_values(&k, &Obj::order("N2")),
+        amounts(&[("510900", "30000"), ("600500", "8000"), ("941000", "3000"), ("943000", "12000")])
+    );
     assert_eq!(obj_bal(&k, &wbs_obj("PM7.3")), Decimal::ZERO);
     let c = network_costs(&k.config, &k.state, "N2", 2026).unwrap_or_else(|e| panic!("{e:?}"));
     assert_eq!((c.plan, c.actual, c.settled), (dec("70000"), dec("53000"), Decimal::ZERO));

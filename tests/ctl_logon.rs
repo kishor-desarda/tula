@@ -3,8 +3,8 @@
 
 mod ctl_common;
 
-use ledger_kernel::controls::logon::*;
 use ctl_common::*;
+use ledger_kernel::controls::logon::*;
 
 #[test]
 fn ctl_075_logon_session_and_failed_logon_log() {

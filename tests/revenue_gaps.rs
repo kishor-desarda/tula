@@ -222,7 +222,8 @@ fn rev_052_fee_for_a_renewal_right_and_refusals() {
     assert!(matches!(rev_refusal(refused(&mut k, &rev(RevenueRequest::Create(Box::new(bad))))), RevenueRejection::UnknownObligation { .. }));
     let empty = Contract { fees: vec![fee("F", None, vec![], None)], ..contract("KB2", "C-4", d(2026, 9, 1), one()) };
     assert!(matches!(refused(&mut k, &rev(RevenueRequest::Create(Box::new(empty)))), Rejection::NotPositive(_)));
-    let o = order(&mut k, SalesOrder { currency: s("USD"), ..prj(d(2026, 9, 1), "C-4", vec![manual(item(10, "FG-1", "1", "SRV"), "PRICE", "1000")]) });
+    let o =
+        order(&mut k, SalesOrder { currency: s("USD"), ..prj(d(2026, 9, 1), "C-4", vec![manual(item(10, "FG-1", "1", "SRV"), "PRICE", "1000")]) });
     let usd = Contract {
         fees: vec![fee("F", Some("10"), vec![], None)],
         currency: Some(s("USD")),

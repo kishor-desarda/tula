@@ -1,5 +1,5 @@
 //! Randomized, seeded sequences over the general ledger with payables and receivables, material
-//! valuation and costing (docs/robustness.md). Each sequence draws requests from a small
+//! valuation and costing. Each sequence draws requests from a small
 //! deterministic generator (`ledger_kernel::sim::Rng`, a seed per run) on a company of the
 //! area tests and posts them through `Harness` (tests/robust_common) with every check on:
 //!
@@ -15,7 +15,8 @@
 //! * across runs: the same seed gives the same document hashes.
 //!
 //! Nothing may panic: requests the engine does not accept are counted as rejections. The pull
-//! request run is a few short sequences; `*_nightly_only` runs many long ones.
+//! request run is a few short sequences; `*_nightly_only` runs many long ones and only when the
+//! environment variable `TULA_NIGHTLY` is set (`TULA_NIGHTLY=1 cargo test`).
 
 mod robust_common;
 
@@ -525,8 +526,8 @@ fn materials_seq_with(seed: u64, steps: usize, deep: bool, layered: bool, averag
 /// movements without a lot (refused), a serial number above one unit (refused), reversals, and
 /// the legacy requests of the simulator.
 fn specific_seq(seed: u64, steps: usize, deep: bool) -> Harness {
-    use ledger_kernel::logistics::{LogisticsRequest, StockType};
     use ledger_kernel::inventory_state::SplitValuation;
+    use ledger_kernel::logistics::{LogisticsRequest, StockType};
     use ledger_kernel::materials_ext::layers::{CostFlow, CostFlowSettings};
     use ledger_kernel::po_invoice::InvoiceKind;
     use ledger_kernel::po_receipt::ReceiptAction;
@@ -684,8 +685,8 @@ fn costing_seq(seed: u64, steps: usize, deep: bool) -> Harness {
     use controlling_common::{ctrl_req, journal as controlling_journal, l, settle, status, PLANT};
     use ledger_kernel::controlling::production::{ComponentMovement, ProductionOrderCreate};
     use ledger_kernel::controlling::{
-        alloc, AllocKind, AllocReceiver, Allocate, Backflush, ControllingRequest, Confirmation, ConfirmedActivity, CostEstimate, Cycle, EstimateAction, Obj,
-        OrderReceipt, OverheadRun, Segment, StatusAction, Tracing, WipRun,
+        alloc, AllocKind, AllocReceiver, Allocate, Backflush, Confirmation, ConfirmedActivity, ControllingRequest, CostEstimate, Cycle,
+        EstimateAction, Obj, OrderReceipt, OverheadRun, Segment, StatusAction, Tracing, WipRun,
     };
     let mut c = controlling_common::cfg();
     c.controlling.cycles.insert(
@@ -808,8 +809,20 @@ fn costing_seq(seed: u64, steps: usize, deep: bool) -> Harness {
                 }
                 continue;
             }
-            44..=52 => ctrl_req(ControllingRequest::Issue(ComponentMovement { order: prod, date, material: s("M-100"), plant: s(PLANT), quantity: q.whole(6) })),
-            53..=55 => ctrl_req(ControllingRequest::Return(ComponentMovement { order: prod, date, material: s("M-100"), plant: s(PLANT), quantity: Decimal::ONE })),
+            44..=52 => ctrl_req(ControllingRequest::Issue(ComponentMovement {
+                order: prod,
+                date,
+                material: s("M-100"),
+                plant: s(PLANT),
+                quantity: q.whole(6),
+            })),
+            53..=55 => ctrl_req(ControllingRequest::Return(ComponentMovement {
+                order: prod,
+                date,
+                material: s("M-100"),
+                plant: s(PLANT),
+                quantity: Decimal::ONE,
+            })),
             56..=63 => {
                 let backflush = if q.chance(20) { vec![Backflush { material: s("M-100"), plant: s(PLANT), quantity: q.whole(4) }] } else { vec![] };
                 ctrl_req(ControllingRequest::Confirm(Box::new(Confirmation {
@@ -1107,7 +1120,7 @@ fn prelim_seq(seed: u64, steps: usize, deep: bool) -> Harness {
     use controlling_common::{ctrl_req, journal as controlling_journal, l, order_master, pct, settle, status, PLANT};
     use ledger_kernel::controlling::production::{ComponentMovement, ProductionOrderCreate};
     use ledger_kernel::controlling::{
-        ControllingRequest, Confirmation, ConfirmedActivity, CostEstimate, Distribution, EstimateAction, Obj, OrderKind, OrderReceipt, OverheadRun,
+        Confirmation, ConfirmedActivity, ControllingRequest, CostEstimate, Distribution, EstimateAction, Obj, OrderKind, OrderReceipt, OverheadRun,
         PreliminaryRule, Receiver, RuleKind, Settle, SettleShare, StatusAction,
     };
     let pre = |receiver: Receiver, p: &str| Distribution {
@@ -1130,7 +1143,8 @@ fn prelim_seq(seed: u64, steps: usize, deep: bool) -> Harness {
     ];
     c.controlling.orders.insert(s("IO-R"), ir);
     for i in 1..=60 {
-        c.controlling.preliminary_rules
+        c.controlling
+            .preliminary_rules
             .insert(format!("PRD-{i:03}"), PreliminaryRule { profile: s("SP"), rules: vec![pct(Receiver::CostCenter(s("CC-100")), "100")] });
     }
     let mut h = Harness::new("seq-prelim", c);
@@ -1189,7 +1203,13 @@ fn prelim_seq(seed: u64, steps: usize, deep: bool) -> Harness {
                 }
                 continue;
             }
-            52..=59 => ctrl_req(ControllingRequest::Issue(ComponentMovement { order: prod, date, material: s("M-100"), plant: s(PLANT), quantity: q.whole(6) })),
+            52..=59 => ctrl_req(ControllingRequest::Issue(ComponentMovement {
+                order: prod,
+                date,
+                material: s("M-100"),
+                plant: s(PLANT),
+                quantity: q.whole(6),
+            })),
             60..=66 => ctrl_req(ControllingRequest::Confirm(Box::new(Confirmation {
                 order: prod,
                 date,
@@ -1296,7 +1316,19 @@ fn robust_seq_costing() {
     let all = runs(costing_seq, 1..=3, 120);
     let total = merged(&all);
     report("costing", &total);
-    covered("costing", &total, &["Journal", "Controlling/Settle", "Controlling/ProductionOrder", "Controlling/Issue", "Controlling/Confirm", "Controlling/Receipt", "Controlling/ActivityAllocation"]);
+    covered(
+        "costing",
+        &total,
+        &[
+            "Journal",
+            "Controlling/Settle",
+            "Controlling/ProductionOrder",
+            "Controlling/Issue",
+            "Controlling/Confirm",
+            "Controlling/Receipt",
+            "Controlling/ActivityAllocation",
+        ],
+    );
 }
 
 #[test]
@@ -1347,54 +1379,90 @@ fn robust_seq_same_inputs_same_hashes() {
 
 #[test]
 fn robust_seq_ledger_nightly_only() {
+    if std::env::var("TULA_NIGHTLY").as_deref() != Ok("1") {
+        eprintln!("skipped: long nightly run; set TULA_NIGHTLY=1 to run it");
+        return;
+    }
     let total = merged(&runs(ledger_seq, 100..=107, 500));
     report("ledger, payables and receivables (nightly)", &total);
 }
 
 #[test]
 fn robust_seq_material_valuation_nightly_only() {
+    if std::env::var("TULA_NIGHTLY").as_deref() != Ok("1") {
+        eprintln!("skipped: long nightly run; set TULA_NIGHTLY=1 to run it");
+        return;
+    }
     let total = merged(&runs(materials_seq, 100..=107, 500));
     report("material valuation (nightly)", &total);
 }
 
 #[test]
 fn robust_seq_cost_layers_nightly_only() {
+    if std::env::var("TULA_NIGHTLY").as_deref() != Ok("1") {
+        eprintln!("skipped: long nightly run; set TULA_NIGHTLY=1 to run it");
+        return;
+    }
     let total = merged(&runs(cost_flow_seq, 100..=107, 500));
     report("FIFO and LIFO cost layers (nightly)", &total);
 }
 
 #[test]
 fn robust_seq_specific_identification_nightly_only() {
+    if std::env::var("TULA_NIGHTLY").as_deref() != Ok("1") {
+        eprintln!("skipped: long nightly run; set TULA_NIGHTLY=1 to run it");
+        return;
+    }
     let total = merged(&runs(specific_seq, 100..=107, 500));
     report("specific identification (nightly)", &total);
 }
 
 #[test]
 fn robust_seq_periodic_average_nightly_only() {
+    if std::env::var("TULA_NIGHTLY").as_deref() != Ok("1") {
+        eprintln!("skipped: long nightly run; set TULA_NIGHTLY=1 to run it");
+        return;
+    }
     let total = merged(&runs(periodic_average_seq, 100..=107, 500));
     report("periodic weighted average (nightly)", &total);
 }
 
 #[test]
 fn robust_seq_costing_nightly_only() {
+    if std::env::var("TULA_NIGHTLY").as_deref() != Ok("1") {
+        eprintln!("skipped: long nightly run; set TULA_NIGHTLY=1 to run it");
+        return;
+    }
     let total = merged(&runs(costing_seq, 100..=107, 500));
     report("costing (nightly)", &total);
 }
 
 #[test]
 fn robust_seq_lifo_and_previous_period_nightly_only() {
+    if std::env::var("TULA_NIGHTLY").as_deref() != Ok("1") {
+        eprintln!("skipped: long nightly run; set TULA_NIGHTLY=1 to run it");
+        return;
+    }
     let total = merged(&runs(materials_ext_seq, 100..=107, 500));
     report("LIFO and the previous material period (nightly)", &total);
 }
 
 #[test]
 fn robust_seq_preliminary_settlement_nightly_only() {
+    if std::env::var("TULA_NIGHTLY").as_deref() != Ok("1") {
+        eprintln!("skipped: long nightly run; set TULA_NIGHTLY=1 to run it");
+        return;
+    }
     let total = merged(&runs(prelim_seq, 100..=107, 500));
     report("preliminary settlement (nightly)", &total);
 }
 
 #[test]
 fn robust_seq_actual_costing_nightly_only() {
+    if std::env::var("TULA_NIGHTLY").as_deref() != Ok("1") {
+        eprintln!("skipped: long nightly run; set TULA_NIGHTLY=1 to run it");
+        return;
+    }
     let total = merged(&runs(actual_seq, 100..=107, 500));
     report("actual costing (nightly)", &total);
 }
@@ -1409,7 +1477,7 @@ fn robust_seq_actual_costing_nightly_only() {
 fn robust_seq_regression_reversal_of_second_final_confirmation() {
     use controlling_common::{ctrl_req, ok, release, reverse, PLANT};
     use ledger_kernel::controlling::production::ProductionOrderCreate;
-    use ledger_kernel::controlling::{ControllingRequest, Confirmation, ConfirmedActivity, CostEstimate, EstimateAction, Obj};
+    use ledger_kernel::controlling::{Confirmation, ConfirmedActivity, ControllingRequest, CostEstimate, EstimateAction, Obj};
     let mut k = controlling_common::kernel();
     let day = Date::new(2026, 8, 1);
     controlling_common::stock_in(&mut k, "M-100", "10", "24000", day);

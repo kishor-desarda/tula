@@ -119,7 +119,10 @@ fn assets_b66_preliminary_receivers_and_rules() {
     assert!(matches!(controlling_refusal(refused(&mut k, &prelim(Obj::order("IO-Q"), d(2026, 6, 15)))), ControllingRejection::Invalid(_)));
     release(&mut k, Obj::order("IO-5"), d(2026, 6, 1));
     ok(&mut k, &expense(d(2026, 6, 10), "1000", "IO-5"));
-    assert_eq!(controlling_refusal(refused(&mut k, &prelim(Obj::order("IO-5"), d(2026, 6, 15)))), ControllingRejection::NoSettlementRule(Obj::order("IO-5")));
+    assert_eq!(
+        controlling_refusal(refused(&mut k, &prelim(Obj::order("IO-5"), d(2026, 6, 15)))),
+        ControllingRejection::NoSettlementRule(Obj::order("IO-5"))
+    );
 }
 
 // ---------------------------------------------------------------- production order
@@ -145,17 +148,29 @@ fn create(order: &str, date: Date) -> Request {
 /// on 25 August.
 fn production_run(preliminary: bool) -> (Kernel, Document) {
     let mut c = cfg();
-    c.controlling.preliminary_rules.insert(s("PO-1"), PreliminaryRule { profile: s("SP"), rules: vec![pct(Receiver::CostCenter(s("CC-100")), "100")] });
+    c.controlling
+        .preliminary_rules
+        .insert(s("PO-1"), PreliminaryRule { profile: s("SP"), rules: vec![pct(Receiver::CostCenter(s("CC-100")), "100")] });
     let mut k = Kernel::new(c);
     stock_in(&mut k, "M-100", "10", "24000", d(2026, 4, 10));
     stock_in(&mut k, "FG-5", "1", "5500", d(2026, 4, 10));
     ok(
         &mut k,
-        &ctrl_req(ControllingRequest::CostEstimate(CostEstimate { material: s("FG-5"), plant: s(PLANT), date: d(2026, 8, 1), action: EstimateAction::Mark })),
+        &ctrl_req(ControllingRequest::CostEstimate(CostEstimate {
+            material: s("FG-5"),
+            plant: s(PLANT),
+            date: d(2026, 8, 1),
+            action: EstimateAction::Mark,
+        })),
     );
     ok(
         &mut k,
-        &ctrl_req(ControllingRequest::CostEstimate(CostEstimate { material: s("FG-5"), plant: s(PLANT), date: d(2026, 8, 1), action: EstimateAction::Release })),
+        &ctrl_req(ControllingRequest::CostEstimate(CostEstimate {
+            material: s("FG-5"),
+            plant: s(PLANT),
+            date: d(2026, 8, 1),
+            action: EstimateAction::Release,
+        })),
     );
     stock_in(&mut k, "M-100", "10", "26000", d(2026, 8, 2));
     ok(&mut k, &create("PO-1", d(2026, 8, 3)));
@@ -163,7 +178,13 @@ fn production_run(preliminary: bool) -> (Kernel, Document) {
     release(&mut k, po.clone(), d(2026, 8, 3));
     ok(
         &mut k,
-        &ctrl_req(ControllingRequest::Issue(ComponentMovement { order: s("PO-1"), date: d(2026, 8, 4), material: s("M-100"), plant: s(PLANT), quantity: dec("2") })),
+        &ctrl_req(ControllingRequest::Issue(ComponentMovement {
+            order: s("PO-1"),
+            date: d(2026, 8, 4),
+            material: s("M-100"),
+            plant: s(PLANT),
+            quantity: dec("2"),
+        })),
     );
     ok(
         &mut k,

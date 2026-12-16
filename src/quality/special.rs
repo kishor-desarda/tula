@@ -81,7 +81,8 @@ pub(super) fn receipt_lot(cfg: &Config, x: &SpecialMovement, d: &mut Draft) -> R
     let Some(origin) = order.into_iter().find(|o| cfg.quality.setup_for(&x.material, &x.plant, *o).is_some()) else { return Ok(()) };
     let sloc = x.storage_location.clone().unwrap_or_default();
     let mut lot = Lot::new(origin, &x.material, &x.plant, &sloc, StockType::Quality, x.quantity, x.date);
-    lot.special = Some(LotSpecial { kind: x.special, owner: x.owner.clone(), valuated: x.special.object() && !cfg.inventory.non_valuated_object_stock });
+    lot.special =
+        Some(LotSpecial { kind: x.special, owner: x.owner.clone(), valuated: x.special.object() && !cfg.inventory.non_valuated_object_stock });
     if lot.special.as_ref().is_some_and(LotSpecial::own_record) {
         d.logistics.get_or_insert_with(Default::default).bucket(lot.stock_key(), x.quantity);
     }

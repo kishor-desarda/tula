@@ -1,10 +1,10 @@
 //! GL-090: further company currencies beside the group currency.
 mod gl_common;
 
+use gl_common::*;
 use ledger_kernel::gl::extra_currency::{balance, ExtraBasis, ExtraCurrency, ExtraKind};
 use ledger_kernel::sample::dec;
 use ledger_kernel::*;
-use gl_common::*;
 use rust_decimal::Decimal;
 
 fn with(extra: Vec<ExtraCurrency>) -> Kernel {

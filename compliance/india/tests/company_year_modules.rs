@@ -23,18 +23,18 @@
 #[allow(dead_code)]
 #[path = "../../../tests/company_year/generator.rs"]
 mod generator;
-#[path = "../../../tests/payroll_common/mod.rs"]
-mod payroll_c;
 #[path = "../../../tests/materials_common/mod.rs"]
 mod materials_c;
+#[path = "../../../tests/payroll_common/mod.rs"]
+mod payroll_c;
 #[path = "../../../tests/try_common/mod.rs"]
 mod try_c;
 
 use generator::{fd, last, Extra, Year};
 use ledger_compliance_india::{code_names, configure, India, RateAccounts, ID, VERSION};
 use ledger_kernel::accrual_objects::{self as ao, AccrualObject, AccrualObjects, AccrualVersion, Spread};
-use ledger_kernel::controlling;
 use ledger_kernel::commerce::{agency, freight, CommerceConfig, CommerceRequest};
+use ledger_kernel::controlling;
 use ledger_kernel::dispute;
 use ledger_kernel::expenses as ex;
 use ledger_kernel::items::ItemRequest;
@@ -421,7 +421,13 @@ impl Modules {
         self.used.insert(pricing);
         self.post(y, module, "receipt M-910", g1, &[("441400", goods1 + frt + dst), ("270200", -goods1), ("273200", -(frt + dst))]);
         self.stock_add("M-910", q1, goods1 + frt + dst);
-        self.post(y, module, "receipt M-920", materials_c::gr(fd(7, 6), vec![materials_c::rl("PO-M920", 10, "200")]), &[("441400", goods2), ("270200", -goods2)]);
+        self.post(
+            y,
+            module,
+            "receipt M-920",
+            materials_c::gr(fd(7, 6), vec![materials_c::rl("PO-M920", 10, "200")]),
+            &[("441400", goods2), ("270200", -goods2)],
+        );
         self.stock_add("M-920", q2, goods2);
         // Invoices: each carries the rebate accrual of its volume at 2 %.
         let mut vendor_items = Vec::new();
@@ -1236,7 +1242,11 @@ impl Modules {
         let po = |no: &str, date: Date, lines| materials_c::po_req(materials_c::order(no, "V-EV", "INR", date, lines));
         match m {
             6 => {
-                let rel = controlling_req(controlling::ControllingRequest::Status(controlling::StatusChange { object: fair.clone(), date: fd(6, 1), action: controlling::StatusAction::Release }));
+                let rel = controlling_req(controlling::ControllingRequest::Status(controlling::StatusChange {
+                    object: fair.clone(),
+                    date: fd(6, 1),
+                    action: controlling::StatusAction::Release,
+                }));
                 self.post(y, module, "release IO-FAIR", rel, &[]);
                 // Order: stall 1 x 3,00,000 and hostesses 2 x 40,000: commitment 3,80,000.
                 self.post(y, module, "order PO-FAIR", po("PO-FAIR", fd(6, 5), vec![assigned(10, "1", "300000"), assigned(20, "2", "40000")]), &[]);
@@ -1249,7 +1259,11 @@ impl Modules {
                 self.fair_actual += n(60_000);
                 // A further order of 1,20,000 would assign 5,60,000 = 112 % of the budget: refused.
                 let more = po("PO-FAIR2", fd(6, 20), vec![assigned(10, "1", "120000")]);
-                let want = Rejection::Controlling(controlling::ControllingRejection::BudgetExceeded { object: fair.clone(), budget: n(500_000), assigned: n(560_000) });
+                let want = Rejection::Controlling(controlling::ControllingRejection::BudgetExceeded {
+                    object: fair.clone(),
+                    budget: n(500_000),
+                    assigned: n(560_000),
+                });
                 self.refuse(y, module, "order above the budget", &more, want);
             }
             7 => {
@@ -1270,7 +1284,11 @@ impl Modules {
                 }
                 // Preliminary settlement on 15 November: the 3,60,000 so far to CC-MKT (cost
                 // accounting only: order and cost centre have no profit centre).
-                let pre = controlling_req(controlling::ControllingRequest::Preliminary(controlling::Settle { sender: fair.clone(), date: fd(7, 15), full: false }));
+                let pre = controlling_req(controlling::ControllingRequest::Preliminary(controlling::Settle {
+                    sender: fair.clone(),
+                    date: fd(7, 15),
+                    full: false,
+                }));
                 self.used.insert("Preliminary settlement");
                 self.post(y, module, "preliminary settlement", pre, &[]);
                 self.fair_cc = self.fair_actual;
@@ -1295,7 +1313,11 @@ impl Modules {
                 // settled 70 % to CC-MKT (3,08,000) and 30 % to 255700 (1,32,000).
                 let total = self.fair_actual;
                 let to_gl = r2(total * dec("0.30"));
-                let st = controlling_req(controlling::ControllingRequest::Settle(controlling::Settle { sender: fair.clone(), date: last(8), full: false }));
+                let st = controlling_req(controlling::ControllingRequest::Settle(controlling::Settle {
+                    sender: fair.clone(),
+                    date: last(8),
+                    full: false,
+                }));
                 self.post(y, module, "period-end settlement", st, &[("255700", to_gl), ("736600", -to_gl)]);
                 self.fair_cc = total - to_gl;
                 self.fair_settled = total;
@@ -1499,7 +1521,13 @@ impl Modules {
                 // goes through the billing clearing account and is taken over against the refund
                 // liability.
                 let back = r2(self.kr_carrying * n(4) / n(100));
-                self.post(y, module, "goods back", movement("GR_CUST_RETURN", fd(9, 12), 4, Some(back), None), &[("441400", back), ("510900", -back)]);
+                self.post(
+                    y,
+                    module,
+                    "goods back",
+                    movement("GR_CUST_RETURN", fd(9, 12), 4, Some(back), None),
+                    &[("441400", back), ("510900", -back)],
+                );
                 self.stock_add("M-920", n(4), back);
                 let refund = n(4) * price;
                 let mut clr = jl("274800", None, refund);
@@ -1641,8 +1669,11 @@ impl Modules {
             return;
         }
         let module = "Project costing (budget, availability control, settlement)";
-        let rel =
-            Request::Controlling(controlling::ControllingRequest::Status(controlling::StatusChange { object: controlling::Obj::wbs("UPG"), date: fd(9, 4), action: controlling::StatusAction::Release }));
+        let rel = Request::Controlling(controlling::ControllingRequest::Status(controlling::StatusChange {
+            object: controlling::Obj::wbs("UPG"),
+            date: fd(9, 4),
+            action: controlling::StatusAction::Release,
+        }));
         self.post(y, module, "release", rel, &[]);
         let b = ledger_kernel::projects::BudgetDoc {
             date: fd(9, 5),
@@ -1669,7 +1700,11 @@ impl Modules {
             assigned: actual + n(50_000),
         });
         self.refuse(y, module, "cost above the budget", &cost(fd(9, 22), 50_000), want);
-        let st = Request::Controlling(controlling::ControllingRequest::Settle(controlling::Settle { sender: controlling::Obj::wbs("UPG.1"), date: last(9), full: false }));
+        let st = Request::Controlling(controlling::ControllingRequest::Settle(controlling::Settle {
+            sender: controlling::Obj::wbs("UPG.1"),
+            date: last(9),
+            full: false,
+        }));
         self.post(y, module, "settlement to capital work in progress", st, &[("148400", actual), ("736600", -actual)]);
         let left = y.k.state.controlling.balance(&controlling::Obj::wbs("UPG.1"), None).local;
         if !left.is_zero() {
@@ -2028,8 +2063,10 @@ impl Extra for Modules {
             credit_account: None,
             modifier: Some(s("VBM")),
         });
-        let mut mc =
-            mt::MaintConfig { movements: Some(mt::MaintMovements { issue: s("GI_ORDER"), ret: s("GR_ORDER"), receipt: None }), ..mt::MaintConfig::default() };
+        let mut mc = mt::MaintConfig {
+            movements: Some(mt::MaintMovements { issue: s("GI_ORDER"), ret: s("GR_ORDER"), receipt: None }),
+            ..mt::MaintConfig::default()
+        };
         mc.order_types.insert(
             s("BREAKDOWN"),
             mt::OrderType {
@@ -2076,8 +2113,10 @@ impl Extra for Modules {
             results_analysis: None,
         };
         cc.projects.insert(s("UPG"), wbs("Winder upgrade", None, vec![]));
-        cc.projects
-            .insert(s("UPG.1"), wbs("Drives and controls", Some("UPG"), vec![rule(controlling::Receiver::Account(s("148400")), 100, controlling::RuleKind::Periodic)]));
+        cc.projects.insert(
+            s("UPG.1"),
+            wbs("Drives and controls", Some("UPG"), vec![rule(controlling::Receiver::Account(s("148400")), 100, controlling::RuleKind::Periodic)]),
+        );
         c.projects.projects.insert(
             s("UPG"),
             ledger_kernel::projects::Project {

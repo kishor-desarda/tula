@@ -4,8 +4,8 @@
 //! MAT-047, 084, 086, 089, 090, 092, 093, 102, 131, 132). The audit runs after every step.
 
 mod materials_common;
-use ledger_kernel::logistics::*;
 use ledger_kernel::inventory_state::NegativeStock;
+use ledger_kernel::logistics::*;
 use ledger_kernel::sample::dec;
 use ledger_kernel::valuation_run::*;
 use ledger_kernel::*;

@@ -1,4 +1,4 @@
-//! Asset register core (aaco.md WP1): classes, transaction types, acquisitions, sale and
+//! Asset register core (the asset spec WP1): classes, transaction types, acquisitions, sale and
 //! scrapping, transfers, reversal, audit. Sample company: April-March year, period 5 =
 //! August; book area 01 posts in real time, 15 is the statistical income-tax area, 30 the
 //! group area in USD (83 INR per USD before December 2026).

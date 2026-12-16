@@ -5,12 +5,12 @@
 
 mod gl_common;
 
+use gl_common::*;
 use ledger_kernel::gl::controls::{self, ClosingLog, ClosingTask, TaskRecord, TaskStatus};
 use ledger_kernel::gl::model::*;
 use ledger_kernel::rules::*;
 use ledger_kernel::sample::dec;
 use ledger_kernel::*;
-use gl_common::*;
 
 const DEC5: Date = Date::new(2026, 12, 5);
 const DEC12: Date = Date::new(2026, 12, 12);

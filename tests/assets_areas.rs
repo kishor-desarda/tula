@@ -1,4 +1,4 @@
-//! Several depreciation books (aaco.md WP5): statistical income-tax block area, group area in
+//! Several depreciation books (the asset spec WP5): statistical income-tax block area, group area in
 //! USD, derived area (book minus tax), entered area amounts, replacement values.
 
 mod assets_support;

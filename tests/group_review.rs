@@ -2,9 +2,9 @@
 
 mod group_common;
 
+use group_common::*;
 use ledger_kernel::group::*;
 use ledger_kernel::sample::dec;
-use group_common::*;
 
 #[test]
 fn issue_117_return_value_beyond_the_decimal_range_is_refused() {

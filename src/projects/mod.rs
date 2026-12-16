@@ -770,7 +770,11 @@ fn allowed_with(cfg: &Config, st: &State, element: &str, t: Business, order: boo
     let Some((_, p)) = project_of(cfg, element) else { return Ok(None) };
     master::check(cfg, st, element, t)?;
     if let Some(pid) = &p.user_status_profile {
-        let prof = cfg.projects.user_status_profiles.get(pid).ok_or_else(|| err(ProjectsRejection::Unknown { what: "user status profile", id: pid.clone() }))?;
+        let prof = cfg
+            .projects
+            .user_status_profiles
+            .get(pid)
+            .ok_or_else(|| err(ProjectsRejection::Unknown { what: "user status profile", id: pid.clone() }))?;
         // A user status set on an element applies to every element below it.
         let mut set = st.projects.user_statuses(element);
         for a in controlling::ancestors(cfg, element) {
@@ -859,7 +863,8 @@ fn user_status(cfg: &Config, st: &State, u: &UserStatusChange) -> R<Draft> {
     element(cfg, &u.element)?;
     let (_, p) = project_of(cfg, &u.element).ok_or_else(|| err(ProjectsRejection::Unknown { what: "project of", id: u.element.clone() }))?;
     let pid = p.user_status_profile.as_ref().ok_or(err(ProjectsRejection::Invalid("the project has no user status profile")))?;
-    let prof = cfg.projects.user_status_profiles.get(pid).ok_or_else(|| err(ProjectsRejection::Unknown { what: "user status profile", id: pid.clone() }))?;
+    let prof =
+        cfg.projects.user_status_profiles.get(pid).ok_or_else(|| err(ProjectsRejection::Unknown { what: "user status profile", id: pid.clone() }))?;
     if !prof.statuses.contains_key(&u.status) {
         return Err(err(ProjectsRejection::Unknown { what: "user status", id: u.status.clone() }));
     }
@@ -898,8 +903,10 @@ fn assign_lines(cfg: &Config, st: &State, d: &mut Draft) -> R<()> {
                     // The cost centre stays as text: the project element is the real object.
                     l.cost_center = None;
                 }
-            } else if let Some(a) =
-                l.assignment.as_deref().filter(|a| cfg.projects.networks.get(*a).is_some_and(|n| n.header_assigned) && cfg.controlling.orders.contains_key(*a))
+            } else if let Some(a) = l
+                .assignment
+                .as_deref()
+                .filter(|a| cfg.projects.networks.get(*a).is_some_and(|n| n.header_assigned) && cfg.controlling.orders.contains_key(*a))
             {
                 // A header-assigned network is a cost object of its own (PROJ-056, PROJ-059).
                 l.controlling = Some(controlling::ControllingAssign::order(a));
@@ -979,7 +986,8 @@ pub(crate) fn finalise(cfg: &Config, st: &State, d: &mut Draft, fy: i32, _period
     if let Some(o) = &d.reverses {
         // A reversal undoes values: only closing blocks it (checked by controlling). The
         // reversal of a budget document must leave consistent budgets (PROJ-042, PROJ-043, PROJ-046).
-        if let Some(rec) = st.documents.get(o).and_then(|x| x.projects.as_deref()).filter(|r| r.kind == ProjectsKind::Budget && !r.budget.is_empty()) {
+        if let Some(rec) = st.documents.get(o).and_then(|x| x.projects.as_deref()).filter(|r| r.kind == ProjectsKind::Budget && !r.budget.is_empty())
+        {
             budget::check_reversal(cfg, st, rec, d.date)?;
         }
         return Ok(());
@@ -1119,10 +1127,9 @@ fn status_events(cfg: &Config, st: &State, rec: &ControllingRecord) -> R<()> {
 
 /// The latest standing (not reversed) document whose project record matches.
 fn latest_projects_doc(st: &State, matches: impl Fn(&ProjectsRecord) -> bool) -> Option<&String> {
-    st.order
-        .iter()
-        .rev()
-        .find(|n| !st.reversed.contains(*n) && st.documents.get(*n).is_some_and(|x| x.reverses.is_none() && x.projects.as_deref().is_some_and(&matches)))
+    st.order.iter().rev().find(|n| {
+        !st.reversed.contains(*n) && st.documents.get(*n).is_some_and(|x| x.reverses.is_none() && x.projects.as_deref().is_some_and(&matches))
+    })
 }
 
 /// Project documents are reversed by the standard reversal except budget documents of a
@@ -1141,7 +1148,8 @@ pub(crate) fn reversal_allowed(st: &State, d: &Document) -> R<()> {
             return blocked("only the latest status change of a network is reversed");
         }
     }
-    if rec.kind == ProjectsKind::Budget && rec.budget.iter().any(|b| st.controlling.status_of(&Obj::Wbs(b.element.clone())).status == Status::Closed) {
+    if rec.kind == ProjectsKind::Budget && rec.budget.iter().any(|b| st.controlling.status_of(&Obj::Wbs(b.element.clone())).status == Status::Closed)
+    {
         return blocked("a budget document of a closed element is not reversed");
     }
     match rec.kind {

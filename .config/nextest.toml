@@ -1,7 +1,8 @@
 # Test profiles:
 #   ci        pull requests: everything except the heavy and nightly-only tests
 #   ci-merge  push to main: everything except the nightly-only tests
-#   nightly   the scheduled run: everything (the workflow also ignores the default filter)
+#   nightly   the scheduled run: everything (the workflow also ignores the default filter);
+#             the nightly-only tests skip themselves unless TULA_NIGHTLY is set
 # Heavy and slow tests are kept out of pull requests by these named filters, never by #[ignore].
 
 [profile.ci]

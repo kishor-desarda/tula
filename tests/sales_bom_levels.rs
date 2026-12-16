@@ -43,8 +43,10 @@ fn kernel_with_boms(sub_kit: &str) -> Kernel {
     let c = &mut k.config;
     c.accounts.insert(s("800500"), Account { pl_type: Some(s("X")), ..Account::new("Spares sales", AccountKind::Gl, false) });
     for (m, desc) in [("KIT-1", "Headbox kit"), ("KIT-2", "Headbox line")] {
-        c.materials
-            .insert(s(m), Material { description: s(desc), valuation_class: s("FINISHED"), price_control: PriceControl::Moving, standard_price: None });
+        c.materials.insert(
+            s(m),
+            Material { description: s(desc), valuation_class: s("FINISHED"), price_control: PriceControl::Moving, standard_price: None },
+        );
     }
     c.controlling.market_derivation = true;
     for (a, cat) in [("860500", ElementCategory::Revenue), ("800500", ElementCategory::Revenue), ("664900", ElementCategory::Primary)] {

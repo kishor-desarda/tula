@@ -4,6 +4,7 @@
 
 mod gl_common;
 
+use gl_common::*;
 use ledger_kernel::closing::{carry_forward, year_start};
 use ledger_kernel::engine::fiscal;
 use ledger_kernel::gl::fiscal::{period_end, variant_problems};
@@ -11,7 +12,6 @@ use ledger_kernel::gl::model::*;
 use ledger_kernel::periods;
 use ledger_kernel::sample::dec;
 use ledger_kernel::*;
-use gl_common::*;
 use rust_decimal::Decimal;
 
 const APR1: Date = Date::new(2026, 4, 1);

@@ -12,8 +12,8 @@ use ledger_kernel::sample::dec;
 use ledger_kernel::treasury::security::*;
 use ledger_kernel::treasury::{self, Kind, Product, Role, TreasuryRequest as T};
 use ledger_kernel::*;
-use try_common::*;
 use rust_decimal::Decimal;
+use try_common::*;
 
 fn product(roles: &[(Role, &str)]) -> Product {
     Product { kind: Kind::Security, accounts: roles.iter().map(|(r, a)| (*r, s(a))).collect() }

@@ -120,7 +120,8 @@ pub(crate) fn transfer_price(cfg: &Config, st: &State, t: &TransferPrice) -> R<D
     if t.quantity <= Decimal::ZERO || t.price <= Decimal::ZERO {
         return Err(Rejection::NotPositive("transfer quantity and price"));
     }
-    let el = cfg.controlling.cost_elements.get(&t.element).ok_or_else(|| err(ProjectsRejection::Unknown { what: "cost type", id: t.element.clone() }))?;
+    let el =
+        cfg.controlling.cost_elements.get(&t.element).ok_or_else(|| err(ProjectsRejection::Unknown { what: "cost type", id: t.element.clone() }))?;
     if el.category != controlling::ElementCategory::ActivityAllocation {
         return Err(err(ProjectsRejection::Invalid("a transfer price is charged with an activity-allocation element")));
     }

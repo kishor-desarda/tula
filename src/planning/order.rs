@@ -14,7 +14,9 @@
 
 use super::bom::{self, ComponentKind, Purpose};
 use super::*;
-use crate::controlling::production::{self as prod, Backflush as ControllingBackflush, ComponentMovement, ConfirmedActivity, OrderReceipt, ProductionOrderCreate};
+use crate::controlling::production::{
+    self as prod, Backflush as ControllingBackflush, ComponentMovement, ConfirmedActivity, OrderReceipt, ProductionOrderCreate,
+};
 use crate::controlling::{ControllingAssign, ControllingRecord, ControllingRequest, CostItem, Obj, Resource, StatusAction, StatusChange};
 use crate::engine::{fiscal, round_to, share, standard_price};
 use crate::logistics::{AccountAssignment, OrderLine, PurchaseOrder};
@@ -879,7 +881,11 @@ fn release(cfg: &Config, st: &State, x: &OrderDate) -> R<Draft> {
     if !missing.is_empty() && cfg.planning.missing_parts == MissingParts::Refuse {
         return Err(rule(&x.order, format!("missing parts: {text}")));
     }
-    let mut d = controlling_post(cfg, st, &ControllingRequest::Status(StatusChange { object: Obj::order(&x.order), date: x.date, action: StatusAction::Release }))?;
+    let mut d = controlling_post(
+        cfg,
+        st,
+        &ControllingRequest::Status(StatusChange { object: Obj::order(&x.order), date: x.date, action: StatusAction::Release }),
+    )?;
     if !missing.is_empty() && cfg.planning.missing_parts == MissingParts::Warn {
         d.messages.push(crate::engine::engine_message("PLN-086", format!("order {} released with missing parts: {text}", x.order)));
     }
@@ -1310,7 +1316,11 @@ fn receive(cfg: &Config, st: &State, x: &ReceiveOutput) -> R<Draft> {
     let value = match standard_price(cfg, st, &material, &plan.plant)? {
         Some(_) => None,
         None => {
-            let p = st.controlling.production.get(&x.order).and_then(|p| p.order.plan.iter().find(|i| i.resource == Resource::Material(material.clone())));
+            let p = st
+                .controlling
+                .production
+                .get(&x.order)
+                .and_then(|p| p.order.plan.iter().find(|i| i.resource == Resource::Material(material.clone())));
             let price = p.map(|i| i.price).ok_or_else(|| rule(&material, "no planned price"))?;
             Some(round_to(price * x.quantity, crate::controlling::dl(cfg)?))
         }
@@ -1400,8 +1410,11 @@ fn change_quantity(cfg: &Config, st: &State, x: &ChangeQuantity) -> R<Draft> {
 
 fn complete(cfg: &Config, st: &State, x: &OrderDate) -> R<Draft> {
     plan_of(st, &x.order)?;
-    let d =
-        controlling_post(cfg, st, &ControllingRequest::Status(StatusChange { object: Obj::order(&x.order), date: x.date, action: StatusAction::TechnicallyComplete }))?;
+    let d = controlling_post(
+        cfg,
+        st,
+        &ControllingRequest::Status(StatusChange { object: Obj::order(&x.order), date: x.date, action: StatusAction::TechnicallyComplete }),
+    )?;
     Ok(with_events(d, st, vec![ProductionEvent::Completed { order: x.order.clone() }], Vec::new()))
 }
 
@@ -1612,7 +1625,12 @@ fn settle(cfg: &Config, st: &State, x: &OrderDate) -> R<Draft> {
         // Nothing left on the order, but the shares differ from the receipts: post the
         // offsetting per-output amounts as a settlement of zero.
         let mut rec = ControllingRecord::new(crate::controlling::ControllingKind::Settlement);
-        rec.events.push(crate::controlling::ControllingEvent::Settled { object: Obj::order(&x.order), full: true, local: Decimal::ZERO, group: Decimal::ZERO });
+        rec.events.push(crate::controlling::ControllingEvent::Settled {
+            object: Obj::order(&x.order),
+            full: true,
+            local: Decimal::ZERO,
+            group: Decimal::ZERO,
+        });
         d = Draft {
             doc_type: crate::controlling::doc_type(cfg)?,
             date: x.date,

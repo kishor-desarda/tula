@@ -175,12 +175,20 @@ fn co_b36_b46_moving_price_product_and_estimate_rules() {
     let mut k = kernel();
     stock_in(&mut k, "M-100", "10", "24000", d(2026, 4, 10));
     // Without a released estimate and without a plan the order cannot be costed.
-    assert_eq!(controlling_refusal(refused(&mut k, &create("PO-4", "SF-1", "1", d(2026, 8, 3), vec![]))), ControllingRejection::NoCostEstimate(s("SF-1")));
+    assert_eq!(
+        controlling_refusal(refused(&mut k, &create("PO-4", "SF-1", "1", d(2026, 8, 3), vec![]))),
+        ControllingRejection::NoCostEstimate(s("SF-1"))
+    );
     // Only a standard-price product is released.
     assert_eq!(
         controlling_refusal(refused(
             &mut k,
-            &ctrl_req(ControllingRequest::CostEstimate(CostEstimate { material: s("SF-1"), plant: s(PLANT), date: d(2026, 8, 1), action: EstimateAction::Release }))
+            &ctrl_req(ControllingRequest::CostEstimate(CostEstimate {
+                material: s("SF-1"),
+                plant: s(PLANT),
+                date: d(2026, 8, 1),
+                action: EstimateAction::Release
+            }))
         )),
         ControllingRejection::NotStandardPrice(s("SF-1"))
     );

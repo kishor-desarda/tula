@@ -155,7 +155,9 @@ pub fn system_statuses(cfg: &Config, st: &State, w: &str) -> Vec<&'static str> {
     let mut out = Vec::new();
     let s = st.controlling.status_of(&Obj::Wbs(w.to_string()));
     out.push(status_name(s.status));
-    if s.status == Status::Created && controlling::subtree(cfg, w).iter().any(|x| st.controlling.status_of(&Obj::Wbs(x.clone())).status != Status::Created) {
+    if s.status == Status::Created
+        && controlling::subtree(cfg, w).iter().any(|x| st.controlling.status_of(&Obj::Wbs(x.clone())).status != Status::Created)
+    {
         out.push("partially released");
     }
     if s.locked {
@@ -271,12 +273,15 @@ pub fn generate_rules(cfg: &Config, top: &str, strategy: RuleStrategy) -> BTreeM
             continue;
         }
         let receiver = match strategy {
-            RuleStrategy::ResponsibleCostCenter => data(cfg, &w).and_then(|d| d.responsible_cost_center.clone()).map(controlling::Receiver::CostCenter),
+            RuleStrategy::ResponsibleCostCenter => {
+                data(cfg, &w).and_then(|d| d.responsible_cost_center.clone()).map(controlling::Receiver::CostCenter)
+            }
             RuleStrategy::BillingElementAbove if m.billing => None,
             RuleStrategy::Cwip => invest::cwip_rule(cfg, &w),
-            RuleStrategy::BillingElementAbove => {
-                controlling::ancestors(cfg, &w).into_iter().find(|a| cfg.controlling.projects.get(a).is_some_and(|x| x.billing)).map(controlling::Receiver::Wbs)
-            }
+            RuleStrategy::BillingElementAbove => controlling::ancestors(cfg, &w)
+                .into_iter()
+                .find(|a| cfg.controlling.projects.get(a).is_some_and(|x| x.billing))
+                .map(controlling::Receiver::Wbs),
         };
         if let Some(r) = receiver {
             out.insert(w, vec![rule(r)]);

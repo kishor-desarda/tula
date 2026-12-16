@@ -188,7 +188,8 @@ pub struct CwipCapitalisation {
 }
 
 fn rules_of(cfg: &Config, element: &str) -> R<Vec<SettleRule>> {
-    let m = cfg.controlling.projects.get(element).ok_or_else(|| err(ProjectsRejection::Unknown { what: "project element", id: element.to_string() }))?;
+    let m =
+        cfg.controlling.projects.get(element).ok_or_else(|| err(ProjectsRejection::Unknown { what: "project element", id: element.to_string() }))?;
     let mut out = Vec::new();
     for d in m.settlement.iter().filter(|d| d.kind == RuleKind::Full) {
         let receiver = match &d.receiver {

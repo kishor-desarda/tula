@@ -94,7 +94,10 @@ pub(crate) fn movement(cfg: &Config, st: &State, r: &AssignedMovement) -> R<Draf
                 }
                 Consumption::Wbs(w) => {
                     if !cfg.controlling.projects.contains_key(w) {
-                        return Err(Rejection::Controlling(crate::controlling::ControllingRejection::Unknown { what: "project element", id: w.clone() }));
+                        return Err(Rejection::Controlling(crate::controlling::ControllingRejection::Unknown {
+                            what: "project element",
+                            id: w.clone(),
+                        }));
                     }
                     crate::controlling::ControllingAssign::wbs(w)
                 }

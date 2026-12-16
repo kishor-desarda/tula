@@ -11,9 +11,9 @@ use ledger_kernel::tax::*;
 use ledger_kernel::tax_gst::{EInvoice, EInvoiceAction};
 use ledger_kernel::trade::*;
 use ledger_kernel::*;
+use rust_decimal::Decimal;
 use tax_common::*;
 use trade_common::*;
-use rust_decimal::Decimal;
 
 const JUL1: Date = Date::new(2026, 7, 1);
 const JUL5: Date = Date::new(2026, 7, 5);

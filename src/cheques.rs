@@ -330,7 +330,7 @@ fn lot<'a>(cfg: &'a Config, id: &str) -> R<&'a crate::banking::ChequeLot> {
 }
 
 /// A lot whose printed width is beyond any document number is a configuration error, refused
-/// before it reaches the formatter (which panics on very large widths; docs/robustness.md).
+/// before it reaches the formatter (which panics on very large widths).
 fn printable(l: &crate::banking::ChequeLot) -> R<&crate::banking::ChequeLot> {
     if l.digits > crate::engine::MAX_NUMBER_DIGITS as usize {
         return Err(err(&l.id, "cheque lot printed with more than 64 digits"));

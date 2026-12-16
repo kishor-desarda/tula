@@ -1,4 +1,4 @@
-//! Depreciation run, year close, fiscal-year change and reports (aaco.md WP3, AST-101..112).
+//! Depreciation run, year close, fiscal-year change and reports (the asset spec WP3, AST-101..112).
 
 mod assets_support;
 use assets_support::*;

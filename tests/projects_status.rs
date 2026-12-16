@@ -118,7 +118,8 @@ fn projects_041_046_budget_documents() {
     ok(&mut k, &budget(BudgetKind::Supplement, d(2026, 5, 4), &[("PM7.1", None, "500000")]));
     assert_eq!(k.state.projects.budget_of("PM7.1", None), dec("2500000"));
     // Transfer 10,00,000 from manufacturing to erection.
-    let e = projects_refusal(refused(&mut k, &budget(BudgetKind::Transfer, d(2026, 5, 5), &[("PM7.2", None, "-1000000"), ("PM7.3", None, "900000")])));
+    let e =
+        projects_refusal(refused(&mut k, &budget(BudgetKind::Transfer, d(2026, 5, 5), &[("PM7.2", None, "-1000000"), ("PM7.3", None, "900000")])));
     assert_eq!(e, ProjectsRejection::TransferNotBalanced);
     ok(&mut k, &budget(BudgetKind::Transfer, d(2026, 5, 5), &[("PM7.2", None, "-1000000"), ("PM7.3", None, "1000000")]));
     assert_eq!(k.state.projects.budget_of("PM7.2", None), dec("6000000"));

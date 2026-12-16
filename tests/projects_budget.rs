@@ -141,7 +141,10 @@ fn projects_053_reconstruction_of_assigned_values() {
 fn projects_054_programme_positions() {
     let mut k = kernel();
     k.config.projects.programmes.insert(s("CAPEX"), ProgrammePosition { description: s("Capex 2026"), budget: dec("10000000"), parent: None });
-    k.config.projects.programmes.insert(s("CAPEX.PLANT"), ProgrammePosition { description: s("Plant"), budget: dec("5000000"), parent: Some(s("CAPEX")) });
+    k.config
+        .projects
+        .programmes
+        .insert(s("CAPEX.PLANT"), ProgrammePosition { description: s("Plant"), budget: dec("5000000"), parent: Some(s("CAPEX")) });
     if let Some(p) = k.config.projects.projects.get_mut("CAP") {
         p.data.programme = Some(s("CAPEX.PLANT"));
     }
@@ -296,8 +299,10 @@ fn projects_123_period_end_sequence() {
 fn projects_127_project_cash() {
     let mut k = kernel();
     start(&mut k, "PM7", d(2026, 5, 1));
-    let inv = ok(&mut k, &ctrlfx::journal(d(2026, 5, 10), vec![ctrlfx::l("600500", "200000").wbs("PM7.2"), ctrlfx::l("220900", "-200000").partner("V-9")]));
-    let rev = ok(&mut k, &ctrlfx::journal(d(2026, 5, 20), vec![ctrlfx::l("180300", "500000").partner("C-4"), ctrlfx::l("860500", "-500000").wbs("PM7")]));
+    let inv =
+        ok(&mut k, &ctrlfx::journal(d(2026, 5, 10), vec![ctrlfx::l("600500", "200000").wbs("PM7.2"), ctrlfx::l("220900", "-200000").partner("V-9")]));
+    let rev =
+        ok(&mut k, &ctrlfx::journal(d(2026, 5, 20), vec![ctrlfx::l("180300", "500000").partner("C-4"), ctrlfx::l("860500", "-500000").wbs("PM7")]));
     let no = |doc: &Document, acc: &str| doc.lines.iter().find(|l| l.account == acc).map(|l| l.no).unwrap_or_else(|| panic!("no {acc}"));
     let it = ItemRef { document: inv.number.clone(), line: no(&inv, "220900") };
     ok(&mut k, &matfx::pay(d(2026, 6, 10), "V-9", vec![it], "200000", ClearingMode::Full));

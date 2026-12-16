@@ -246,7 +246,9 @@ fn settle_inner(
         Some(d) if own.is_empty() || replace => d,
         _ => own,
     };
-    let profile = profile_id.and_then(|p| cfg.controlling.settlement_profiles.get(p)).ok_or_else(|| err(ControllingRejection::NotConfigured("settlement profile")))?;
+    let profile = profile_id
+        .and_then(|p| cfg.controlling.settlement_profiles.get(p))
+        .ok_or_else(|| err(ControllingRejection::NotConfigured("settlement profile")))?;
     let (fy, period) = fiscal(cfg, r.date)?;
     if let Some(last) = st.controlling.last_settlement(&r.sender) {
         if (fy, period) < last {
@@ -413,8 +415,13 @@ fn asset_receiver(
     let in_scope = |el: &str| by_el.contains_key(el);
     let prior_balance: Decimal =
         st.controlling.values.iter().filter(|((o, y, _, el), _)| o == &r.sender && *y < fy && in_scope(el.as_str())).map(|(_, v)| v.local).sum();
-    let settled_this_year: Decimal =
-        st.controlling.settled_credits.iter().filter(|((o, y, _, el), _)| o == &r.sender && *y == fy && in_scope(el.as_str())).map(|(_, v)| v.local).sum();
+    let settled_this_year: Decimal = st
+        .controlling
+        .settled_credits
+        .iter()
+        .filter(|((o, y, _, el), _)| o == &r.sender && *y == fy && in_scope(el.as_str()))
+        .map(|(_, v)| v.local)
+        .sum();
     let prior_open = prior_balance + settled_this_year;
     let prior = if total.is_zero() || prior_open <= Decimal::ZERO || total <= Decimal::ZERO {
         Decimal::ZERO

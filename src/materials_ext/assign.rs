@@ -198,7 +198,12 @@ fn parts(cfg: &Config, st: &State, l: &Line, targets: &[Target], weights: &[Deci
         x.cost_center = t.assignment.cost_center.clone();
         x.assignment = t.assignment.object.clone();
         // A production order collects the cost on the order, as a single-object line does.
-        x.controlling = t.assignment.object.as_ref().filter(|o| st.controlling.production.contains_key(*o)).map(|o| crate::controlling::ControllingAssign::order(o));
+        x.controlling = t
+            .assignment
+            .object
+            .as_ref()
+            .filter(|o| st.controlling.production.contains_key(*o))
+            .map(|o| crate::controlling::ControllingAssign::order(o));
         out.push(x);
     }
     Ok(out)

@@ -272,10 +272,9 @@ pub struct Scope {
 
 fn header_ok(cfg: &Config, g: &Grant, s: &Scope, today: Option<(i32, u32)>) -> bool {
     // A grant for a transaction name that has since been split covers its parts (PROJ-104).
-    s.transaction
-        .as_ref()
-        .is_none_or(|t| listed(&g.transactions, t) || crate::projects::legacy_transaction(t).is_some_and(|old| g.transactions.iter().any(|x| x == old)))
-        && listed(&g.companies, &cfg.company)
+    s.transaction.as_ref().is_none_or(|t| {
+        listed(&g.transactions, t) || crate::projects::legacy_transaction(t).is_some_and(|old| g.transactions.iter().any(|x| x == old))
+    }) && listed(&g.companies, &cfg.company)
         && s.doc_type.as_ref().is_none_or(|t| listed(&g.doc_types, t))
         && s.period.is_none_or(|(fy, p)| g.periods.is_empty() || g.periods.iter().any(|w| window_allows(w, fy, p, today)))
         && s.object.as_ref().is_none_or(|o| object_allows(&g.objects, o))

@@ -5,12 +5,12 @@
 
 mod controlling_common;
 
+use controlling_common::*;
 use ledger_kernel::assets;
 use ledger_kernel::controlling::*;
 use ledger_kernel::programme::{self, Position, ProgrammeConfig};
 use ledger_kernel::sample::dec;
 use ledger_kernel::*;
-use controlling_common::*;
 use rust_decimal::Decimal;
 
 /// Controlling test company with the asset register: investment orders IO-A (budget 60,000,

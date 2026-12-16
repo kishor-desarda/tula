@@ -3,9 +3,9 @@
 
 mod gl_common;
 
+use gl_common::*;
 use ledger_kernel::sample::dec;
 use ledger_kernel::*;
-use gl_common::*;
 use rust_decimal::Decimal;
 
 const DEC31: Date = Date::new(2026, 12, 31);

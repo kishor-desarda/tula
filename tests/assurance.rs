@@ -1,4 +1,4 @@
-//! Assurance (docs/assurance.md, the assurance spec): replayable postings, the period
+//! Assurance (the assurance spec): replayable postings, the period
 //! close certificate and quantity-level proofs, each with tamper tests: change one amount, one
 //! line or the configuration and the proof must fail.
 //!
@@ -457,8 +457,14 @@ fn standard_set_up(k: &mut Kernel) {
     let d = common::d;
     common::stock_in(k, "M-100", "10", "24000", d(2026, 4, 10));
     common::stock_in(k, "FG-5", "1", "5500", d(2026, 4, 10));
-    let est =
-        |action| controlling_req(ControllingRequest::CostEstimate(CostEstimate { material: "FG-5".into(), plant: common::PLANT.into(), date: d(2026, 8, 1), action }));
+    let est = |action| {
+        controlling_req(ControllingRequest::CostEstimate(CostEstimate {
+            material: "FG-5".into(),
+            plant: common::PLANT.into(),
+            date: d(2026, 8, 1),
+            action,
+        }))
+    };
     common::ok(k, &est(EstimateAction::Mark));
     common::ok(k, &est(EstimateAction::Release));
     common::stock_in(k, "M-100", "10", "26000", d(2026, 8, 2));

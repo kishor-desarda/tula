@@ -155,7 +155,11 @@ fn srv_029_service_order_costs_in_controlling() {
     };
     ok(
         &mut k,
-        &Request::Controlling(controlling::ControllingRequest::Status(controlling::StatusChange { object: Obj::order("S1"), date: d(2026, 10, 1), action: controlling::StatusAction::Release })),
+        &Request::Controlling(controlling::ControllingRequest::Status(controlling::StatusChange {
+            object: Obj::order("S1"),
+            date: d(2026, 10, 1),
+            action: controlling::StatusAction::Release,
+        })),
     );
     ok(&mut k, &sorder("S1"));
     let lab = ok(&mut k, &cost("S1", d(2026, 10, 5), service::CostEntry::Labour { activity: s("FITTER"), hours: dec("4") }));
@@ -167,7 +171,14 @@ fn srv_029_service_order_costs_in_controlling() {
         controlling::values(&k.state, &Obj::order("S1"), None).into_iter().map(|(e, v)| (e, v.local)).filter(|x| !x.1.is_zero()).collect();
     assert_eq!(vals, vec![(s("844500"), dec("6000")), (s("845100"), dec("2000"))]);
 
-    let st = ok(&mut k, &Request::Controlling(controlling::ControllingRequest::Settle(controlling::Settle { sender: Obj::order("S1"), date: d(2026, 10, 31), full: true })));
+    let st = ok(
+        &mut k,
+        &Request::Controlling(controlling::ControllingRequest::Settle(controlling::Settle {
+            sender: Obj::order("S1"),
+            date: d(2026, 10, 31),
+            full: true,
+        })),
+    );
     assert!(st.lines.is_empty(), "settlement to a segment and a cost centre has no ledger effect: {:?}", st.lines);
     let segment = Obj::Market([(s("customer"), s("C-4")), (s("product"), s("SV-1"))].into_iter().collect());
     assert_eq!(k.state.controlling.balance(&Obj::order("S1"), None).local, Decimal::ZERO);

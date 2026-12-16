@@ -13,9 +13,9 @@ use ledger_kernel::tax::*;
 use ledger_kernel::trade::regime::*;
 use ledger_kernel::trade::TradeRequest;
 use ledger_kernel::*;
+use rust_decimal::Decimal;
 use tax_common::*;
 use trade_common::*;
-use rust_decimal::Decimal;
 
 fn d(y: i32, m: u32, day: u32) -> Date {
     Date::new(y, m, day)

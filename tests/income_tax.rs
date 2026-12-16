@@ -468,7 +468,7 @@ fn itx_deferred_offset_per_authority() {
 }
 
 /// Asset tax bases from the asset module: machine of 12,00,000 acquired 15 Aug 2026; at
-/// 31 Mar 2027 book value 11,24,000, tax written-down value 10,20,000 (aaco.md AST-113):
+/// 31 Mar 2027 book value 11,24,000, tax written-down value 10,20,000 (the asset spec AST-113):
 /// difference 1,04,000 x 25 % = 26,000 liability (USD 26,000 / 85 = 305.88).
 /// Rows: ITX-011.
 #[test]

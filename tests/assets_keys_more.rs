@@ -1,12 +1,12 @@
-//! Depreciation keys and area posting, completed (aaco.md AST-008, 081, 085, 090, 097): every
+//! Depreciation keys and area posting, completed (the asset spec AST-008, 081, 085, 090, 097): every
 //! posting indicator of a depreciation book, every changeover rule, the base values, the scrap
 //! value rules and the short fiscal year without reduction. Fiscal year April-March, period 5 =
 //! August. Amounts in INR (company currency) unless stated.
 
 mod assets_support;
+use assets_support::*;
 use ledger_kernel::gl::model::{FiscalVariant, FiscalYearDef};
 use ledger_kernel::{Account, AccountKind};
-use assets_support::*;
 
 fn with_terms(area: &str, t: Terms) -> AssetMaster {
     let mut m = ax::machine("Machine");

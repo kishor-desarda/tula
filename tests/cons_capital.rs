@@ -7,9 +7,9 @@
 
 mod cons_common;
 
+use cons_common::*;
 use ledger_kernel::consol::*;
 use ledger_kernel::{Date, Kernel};
-use cons_common::*;
 use rust_decimal::Decimal;
 use std::collections::BTreeMap;
 

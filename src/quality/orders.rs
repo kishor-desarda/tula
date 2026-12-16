@@ -143,14 +143,15 @@ pub(super) fn controlling_hook(cfg: &Config, st: &State, req: &ControllingReques
 /// order's material, or the automatic receipt of the last confirmation): the quantities the
 /// draft delivers from its production orders.
 pub(super) fn planning_hook(cfg: &Config, st: &State, d: &mut Draft) -> R<()> {
-    let delivered: Vec<(String, Decimal)> =
-        d.controlling.iter()
-            .flat_map(|r| r.events.iter())
-            .filter_map(|e| match e {
-                ControllingEvent::Delivered { order, quantity, .. } => Some((order.clone(), *quantity)),
-                _ => None,
-            })
-            .collect();
+    let delivered: Vec<(String, Decimal)> = d
+        .controlling
+        .iter()
+        .flat_map(|r| r.events.iter())
+        .filter_map(|e| match e {
+            ControllingEvent::Delivered { order, quantity, .. } => Some((order.clone(), *quantity)),
+            _ => None,
+        })
+        .collect();
     let date = d.date;
     for (order, q) in delivered {
         production_lot(cfg, st, &order, q, date, d);

@@ -1,5 +1,5 @@
 //! Trade T3: shipping bills, export incentives (accrual, receipt, recovery, scrips),
-//! realisation of export proceeds, e-way bills (the trade spec, statutory.md).
+//! realisation of export proceeds, e-way bills (the trade spec, the statutory spec).
 
 mod tax_common;
 mod trade_common;
@@ -9,9 +9,9 @@ use ledger_kernel::trade::export::eway_days;
 use ledger_kernel::trade::report::*;
 use ledger_kernel::trade::*;
 use ledger_kernel::*;
+use rust_decimal::Decimal;
 use tax_common::*;
 use trade_common::*;
-use rust_decimal::Decimal;
 
 const JUL1: Date = Date::new(2026, 7, 1);
 const AUG1: Date = Date::new(2026, 8, 1);

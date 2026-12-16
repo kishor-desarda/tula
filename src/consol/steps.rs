@@ -543,7 +543,7 @@ impl Work<'_> {
                 ];
                 if let Some(di) = &fv.depreciation_item {
                     // At the yearly average even with period rates (C-D2): the group-level
-                    // depreciation accrues evenly over the year; see consolidation.md C-D2.
+                    // depreciation accrues evenly over the year; see the consolidation spec C-D2.
                     lines.push(Self::line(unit, di, self.mul(current, u.average)));
                 }
                 let plug = -lines.iter().map(|l| l.amount).sum::<Decimal>();

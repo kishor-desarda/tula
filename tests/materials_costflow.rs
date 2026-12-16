@@ -10,8 +10,8 @@
 //! would be 24,900 / 20 = 1,245.
 
 mod materials_common;
-use ledger_kernel::logistics::*;
 use ledger_kernel::inventory_state::NegativeStock;
+use ledger_kernel::logistics::*;
 use ledger_kernel::materials_ext::layers::{layers_of, ConsumedDifference, CostFlow, CostFlowSettings};
 use ledger_kernel::phys_inventory::*;
 use ledger_kernel::po_receipt::ReceiptAction;
@@ -42,7 +42,9 @@ fn config() -> Config {
     let mut a = Account::new("Inventory differences", AccountKind::Gl, true);
     a.pl_type = Some(s("X"));
     c.accounts.insert(s("233000"), a);
-    for (mt, desc, kind) in [("PI_GAIN", "Physical inventory gain", MovementKind::Receipt), ("PI_LOSS", "Physical inventory loss", MovementKind::Issue)] {
+    for (mt, desc, kind) in
+        [("PI_GAIN", "Physical inventory gain", MovementKind::Receipt), ("PI_LOSS", "Physical inventory loss", MovementKind::Issue)]
+    {
         c.movement_types.insert(
             s(mt),
             MovementType {

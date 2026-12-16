@@ -49,7 +49,11 @@ pub(crate) fn run(cfg: &Config, st: &State, r: &PlanRun) -> R<Draft> {
         match r.kind {
             PlanRunKind::Overhead => {
                 let Some(cs) = structure::profiles(cfg, &w).costing_sheet else { continue };
-                let sheet = cfg.controlling.costing_sheets.get(&cs).ok_or_else(|| err(ProjectsRejection::Unknown { what: "overhead sheet", id: cs.clone() }))?;
+                let sheet = cfg
+                    .controlling
+                    .costing_sheets
+                    .get(&cs)
+                    .ok_or_else(|| err(ProjectsRejection::Unknown { what: "overhead sheet", id: cs.clone() }))?;
                 let mut target: BTreeMap<String, Decimal> = BTreeMap::new();
                 for row in &sheet.rows {
                     let base: Decimal = row.base.iter().map(|b| planned(st, &w, r.version, r.fiscal_year, b)).sum();

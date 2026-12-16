@@ -1,5 +1,5 @@
 //! Corporate social responsibility under s.135 of the Companies Act 2013 and the CSR Policy
-//! Rules 2014 (statutory.md STA-099).
+//! Rules 2014 (the statutory spec STA-099).
 //!
 //! * The obligation of a financial year is 2 % of the average net profit of the three
 //!   immediately preceding financial years (s.135(5)); none when that average is not positive

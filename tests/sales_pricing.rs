@@ -34,7 +34,8 @@ fn pricing_of(k: &Kernel, o: &SalesOrder) -> ledger_kernel::sales::pricing::Pric
 /// 5,000 + Cr 233500 35,100.
 #[test]
 fn sales_001_domestic_sale_posts_each_element_to_its_account() {
-    let mut k = with_prices(vec![for_customer(price("DISC_PCT", None, "5"), "C-1"), price("FREIGHT", Some("FG-1"), "5000"), price("SKTV", None, "2")]);
+    let mut k =
+        with_prices(vec![for_customer(price("DISC_PCT", None, "5"), "C-1"), price("FREIGHT", Some("FG-1"), "5000"), price("SKTV", None, "2")]);
     stock(&mut k, "FG-1", "10", "700000");
     let o = order(&mut k, so(d(2026, 6, 1), "C-1", vec![taxed(item(10, "FG-1", "2", "STD"), "G18")]));
     let dl = deliver(&mut k, &o, d(2026, 6, 2), &[(10, "2")]);
@@ -47,7 +48,10 @@ fn sales_001_domestic_sale_posts_each_element_to_its_account() {
     assert_eq!(inv.lines.len(), 5);
     let item = &record(&inv).items[0];
     let v = |c: &str| item.conditions.iter().filter(|x| x.condition == c).map(|x| x.value).sum::<Decimal>();
-    assert_eq!((v("PRICE"), v("DISC_PCT"), v("FREIGHT"), v("COST"), v("SKTV")), (dec("200000"), dec("-10000"), dec("5000"), dec("140000"), dec("-3900")));
+    assert_eq!(
+        (v("PRICE"), v("DISC_PCT"), v("FREIGHT"), v("COST"), v("SKTV")),
+        (dec("200000"), dec("-10000"), dec("5000"), dec("140000"), dec("-3900"))
+    );
     assert!(item.conditions.iter().filter(|x| ["COST", "SKTV"].contains(&x.condition.as_str())).all(|x| x.statistical));
     assert_eq!((record(&inv).net, record(&inv).tax, record(&inv).gross), (dec("195000"), dec("35100"), dec("230100")));
     // SAL-015: freight earns no cash discount: the discount base is the rest.

@@ -1,4 +1,4 @@
-//! Shared harness of the robustness tests (docs/robustness.md).
+//! Shared harness of the robustness tests.
 //!
 //! `Harness` posts requests through the engine and checks, after every request:
 //! * determinism: posting the same request twice on the same state gives the same posting,
@@ -188,7 +188,7 @@ impl Harness {
         check::totals(&self.k.state).unwrap_or_else(|e| panic!("[{area}] {e}"));
         document_round_trip(doc);
         if self.full_checks {
-            // The full audit with the quantity-level proofs (docs/assurance.md).
+            // The full audit with the quantity-level proofs.
             check::audit_with(&self.k.config, &self.k.state, &PROOFS).unwrap_or_else(|e| panic!("[{area}] after {}: {e}", doc.number));
             certified(&self.k.config, &self.k.state, doc).unwrap_or_else(|e| panic!("[{area}] after {}: {e}", doc.number));
             state_round_trip(&self.k.state);

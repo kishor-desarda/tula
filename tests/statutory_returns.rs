@@ -13,9 +13,9 @@ use ledger_kernel::tax::*;
 use ledger_kernel::tax_gst::*;
 use ledger_kernel::trade::*;
 use ledger_kernel::*;
+use rust_decimal::Decimal;
 use tax_common::*;
 use trade_common::*;
-use rust_decimal::Decimal;
 
 const MH: &str = "27AAACP1234A1Z5";
 

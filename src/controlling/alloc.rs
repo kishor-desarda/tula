@@ -116,8 +116,9 @@ fn segment_of(cfg: &Config, st: &State, o: &Obj, pc: Option<&str>) -> Option<Str
     let own = match o {
         Obj::CostCenter(c) => cfg.controlling.cost_centers.get(c).and_then(|x| x.segment.clone()),
         Obj::Market(m) => m.get("segment").cloned(),
-        _ => profit_center_of(cfg, st, o)
-            .and_then(|pc| cfg.controlling.cost_centers.values().find(|c| c.profit_center.as_deref() == Some(pc.as_str())).and_then(|c| c.segment.clone())),
+        _ => profit_center_of(cfg, st, o).and_then(|pc| {
+            cfg.controlling.cost_centers.values().find(|c| c.profit_center.as_deref() == Some(pc.as_str())).and_then(|c| c.segment.clone())
+        }),
     };
     own.or_else(|| pc.and_then(|p| cfg.dims.profit_centers.get(p)).and_then(|p| p.segment.clone()))
 }
@@ -233,9 +234,11 @@ fn weights(st: &State, s: &Segment, fy: i32, period: u32) -> R<(Vec<Decimal>, bo
             }
             p.clone()
         }
-        Tracing::KeyFigure(k) => {
-            s.receivers.iter().map(|r| st.controlling.key_figures.get(&(r.object.clone(), k.clone(), fy, period)).copied().unwrap_or_default()).collect()
-        }
+        Tracing::KeyFigure(k) => s
+            .receivers
+            .iter()
+            .map(|r| st.controlling.key_figures.get(&(r.object.clone(), k.clone(), fy, period)).copied().unwrap_or_default())
+            .collect(),
         Tracing::Posted(els) => s
             .receivers
             .iter()
@@ -274,7 +277,8 @@ fn by_weights(fr: &[Decimal], complete: bool, l: Decimal, g: Decimal, dl: u32, d
 }
 
 pub(crate) fn allocate(cfg: &Config, st: &State, a: &Allocate) -> R<Draft> {
-    let cycle = cfg.controlling.cycles.get(&a.cycle).ok_or_else(|| err(ControllingRejection::Unknown { what: "allocation cycle", id: a.cycle.clone() }))?;
+    let cycle =
+        cfg.controlling.cycles.get(&a.cycle).ok_or_else(|| err(ControllingRejection::Unknown { what: "allocation cycle", id: a.cycle.clone() }))?;
     let (fy, period) = fiscal(cfg, a.date)?;
     if st.controlling.cycle_runs.contains_key(&(a.cycle.clone(), fy, period)) {
         return Err(err(ControllingRejection::AlreadyRun { cycle: a.cycle.clone(), fiscal_year: fy, period }));
@@ -388,7 +392,11 @@ pub(crate) fn reposting(cfg: &Config, st: &State, a: &Reposting) -> R<Draft> {
     }
     check_receiver(cfg, st, &a.from)?;
     check_receiver(cfg, st, &a.to)?;
-    let el = cfg.controlling.cost_elements.get(&a.element).ok_or_else(|| err(ControllingRejection::Unknown { what: "cost type", id: a.element.clone() }))?;
+    let el = cfg
+        .controlling
+        .cost_elements
+        .get(&a.element)
+        .ok_or_else(|| err(ControllingRejection::Unknown { what: "cost type", id: a.element.clone() }))?;
     if el.category != ElementCategory::Primary {
         return Err(err(ControllingRejection::Invalid("only primary costs are reposted")));
     }
@@ -468,7 +476,8 @@ pub(crate) fn revalue(cfg: &Config, st: &State, a: &PriceRevaluation) -> R<Draft
         }
     }
     let (Some(type_l), Some(type_g)) = (type_l, type_g) else { return Err(err(ControllingRejection::NothingToPost)) };
-    let received: Vec<(&Obj, &Val)> = st.controlling.activity_in.iter().filter(|((r, y, _), _)| *r == res && *y == fy).map(|((_, _, o), v)| (o, v)).collect();
+    let received: Vec<(&Obj, &Val)> =
+        st.controlling.activity_in.iter().filter(|((r, y, _), _)| *r == res && *y == fy).map(|((_, _, o), v)| (o, v)).collect();
     let qty = received.iter().try_fold(Decimal::ZERO, |s, (_, v)| add(s, v.quantity))?;
     if qty <= Decimal::ZERO {
         return Err(err(ControllingRejection::NothingToPost));

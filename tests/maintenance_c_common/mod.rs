@@ -9,9 +9,9 @@
 
 use crate::controlling_common::*;
 use ledger_kernel::controlling::{ActivityPrice, ActivityType, CostCenterLink, CostElement, ElementCategory, Obj, StatusAction};
+use ledger_kernel::inventory_state::SplitValuation;
 use ledger_kernel::logistics::*;
 use ledger_kernel::maint::*;
-use ledger_kernel::inventory_state::SplitValuation;
 use ledger_kernel::po_invoice::*;
 use ledger_kernel::po_receipt::*;
 use ledger_kernel::sample::dec;
@@ -49,7 +49,9 @@ pub fn maint_cfg() -> Config {
         },
     );
     for m in [SPN, SPN_STD] {
-        c.inventory.split.insert(s(m), SplitValuation { types: [(s("NEW"), None), (s("REF"), None), (s("REP"), None)].into_iter().collect(), batch: false });
+        c.inventory
+            .split
+            .insert(s(m), SplitValuation { types: [(s("NEW"), None), (s("REF"), None), (s("REP"), None)].into_iter().collect(), batch: false });
     }
     c.movement_types.insert(
         s("101M"),

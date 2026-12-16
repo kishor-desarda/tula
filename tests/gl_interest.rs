@@ -1,11 +1,11 @@
 //! GL-169: balance interest on a general-ledger loan without a partner.
 mod gl_common;
 
+use gl_common::*;
 use ledger_kernel::dunning::{balance_interest, BalanceInterestPosting, InterestDateBasis};
 use ledger_kernel::items::{ItemExtra, ItemRequest};
 use ledger_kernel::sample::dec;
 use ledger_kernel::*;
-use gl_common::*;
 use rust_decimal::Decimal;
 
 fn run(from: Date, to: Date) -> BalanceInterestPosting {

@@ -151,7 +151,13 @@ fn create_order(k: &mut Kernel, order: &str, material: &str, plan: Vec<CostItem>
 fn issue_to(k: &mut Kernel, order: &str, q: &str) {
     ok(
         k,
-        &ctrl_req(ControllingRequest::Issue(ComponentMovement { order: s(order), date: d(2026, 11, 4), material: s("M-400"), plant: s(PLANT), quantity: dec(q) })),
+        &ctrl_req(ControllingRequest::Issue(ComponentMovement {
+            order: s(order),
+            date: d(2026, 11, 4),
+            material: s("M-400"),
+            plant: s(PLANT),
+            quantity: dec(q),
+        })),
     );
 }
 

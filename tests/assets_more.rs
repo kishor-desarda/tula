@@ -1,4 +1,4 @@
-//! Further asset cases (aaco.md part A): group asset, adjustments of single areas, shutdown,
+//! Further asset cases (the asset spec part A): group asset, adjustments of single areas, shutdown,
 //! end of life, memo value, below-zero net book value, maximum base, rounding, short year,
 //! special depreciation, change of life, back-dated retirement, base value.
 

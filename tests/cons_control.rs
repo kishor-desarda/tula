@@ -4,9 +4,9 @@
 
 mod cons_common;
 
+use cons_common::*;
 use ledger_kernel::consol::*;
 use ledger_kernel::{Date, Kernel};
-use cons_common::*;
 use rust_decimal::Decimal;
 
 const SALE: Date = Date::new(2027, 1, 15);

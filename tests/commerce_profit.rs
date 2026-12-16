@@ -5,10 +5,10 @@
 mod common;
 
 use common::*;
-use ledger_kernel::controlling::production::{ComponentMovement, ProductionOrderCreate};
-use ledger_kernel::controlling::*;
 use ledger_kernel::commerce::profit::*;
 use ledger_kernel::commerce::{CommerceConfig, CommerceRequest};
+use ledger_kernel::controlling::production::{ComponentMovement, ProductionOrderCreate};
+use ledger_kernel::controlling::*;
 use ledger_kernel::sample::{chart, dec};
 use ledger_kernel::*;
 use rust_decimal::Decimal;
@@ -47,7 +47,13 @@ fn settled_order(k: &mut Kernel) -> Document {
     release(k, po.clone(), d(2026, 8, 3));
     ok(
         k,
-        &ctrl_req(ControllingRequest::Issue(ComponentMovement { order: s("PO-1"), date: d(2026, 8, 4), material: s("M-100"), plant: s(PLANT), quantity: dec("2") })),
+        &ctrl_req(ControllingRequest::Issue(ComponentMovement {
+            order: s("PO-1"),
+            date: d(2026, 8, 4),
+            material: s("M-100"),
+            plant: s(PLANT),
+            quantity: dec("2"),
+        })),
     );
     ok(
         k,
@@ -114,7 +120,10 @@ fn assets_b65_variance_categories_transferred_to_profitability() {
     let first = t.lines.first().and_then(|l| l.controlling.clone()).unwrap_or_default();
     assert_eq!(first.market, [(s("product"), s("FG-5")), (s("variance"), s("InputPrice"))].into_iter().collect::<BTreeMap<_, _>>());
     assert_eq!(bal(&k, "333300"), Decimal::ZERO);
-    assert_eq!(controlling::market_report(&k.state, "variance"), amounts(&[("InputPrice", "200"), ("InputQuantity", "300"), ("RemainingInput", "500")]));
+    assert_eq!(
+        controlling::market_report(&k.state, "variance"),
+        amounts(&[("InputPrice", "200"), ("InputQuantity", "300"), ("RemainingInput", "500")])
+    );
     assert_eq!(by_product(&k.state).get(&(s("FG-5"), VarianceCategory::InputQuantity)).copied(), Some(dec("300")));
     // Nothing left to transfer; the settlement stays while the transfer counts.
     assert!(matches!(refused(&mut k, &transfer(d(2026, 9, 30), d(2026, 9, 30))), Rejection::CommerceInvalid(_)));

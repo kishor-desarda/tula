@@ -1,4 +1,4 @@
-//! GST on the sale of used capital goods (aaco.md AST-058, India): the higher of the tax on
+//! GST on the sale of used capital goods (the asset spec AST-058, India): the higher of the tax on
 //! the transaction value and the input tax credit taken reduced by five percentage points
 //! per quarter or part since the invoice (CGST Act s.18(6), CGST Rules 40(2) and 44(6)).
 

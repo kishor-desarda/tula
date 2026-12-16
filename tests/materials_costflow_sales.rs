@@ -15,7 +15,12 @@ fn kc() -> Kernel {
         Some(CostFlowSettings { materials: BTreeMap::from([(s("FG-1"), CostFlow::Fifo)]), ..CostFlowSettings::default() });
     c.sales.item_categories.insert(
         s("REB"),
-        ItemCategory { value_by_reference: true, billing: BillingRelevance::Delivery, movement_type: Some(s("GR_CUST_RETURN")), ..ItemCategory::default() },
+        ItemCategory {
+            value_by_reference: true,
+            billing: BillingRelevance::Delivery,
+            movement_type: Some(s("GR_CUST_RETURN")),
+            ..ItemCategory::default()
+        },
     );
     Kernel::new(c)
 }
@@ -92,7 +97,12 @@ fn materials_188_periodic_average_delivery_and_customer_return() {
         Some(CostFlowSettings { materials: BTreeMap::from([(s("FG-1"), CostFlow::PeriodicAverage)]), ..CostFlowSettings::default() });
     c.sales.item_categories.insert(
         s("REB"),
-        ItemCategory { value_by_reference: true, billing: BillingRelevance::Delivery, movement_type: Some(s("GR_CUST_RETURN")), ..ItemCategory::default() },
+        ItemCategory {
+            value_by_reference: true,
+            billing: BillingRelevance::Delivery,
+            movement_type: Some(s("GR_CUST_RETURN")),
+            ..ItemCategory::default()
+        },
     );
     let mut k = Kernel::new(c);
     stock(&mut k, "FG-1", "1", "1000000");
@@ -144,7 +154,12 @@ fn materials_200_customer_return_in_the_period_of_its_delivery() {
         Some(CostFlowSettings { materials: BTreeMap::from([(s("FG-1"), CostFlow::PeriodicAverage)]), ..CostFlowSettings::default() });
     c.sales.item_categories.insert(
         s("REB"),
-        ItemCategory { value_by_reference: true, billing: BillingRelevance::Delivery, movement_type: Some(s("GR_CUST_RETURN")), ..ItemCategory::default() },
+        ItemCategory {
+            value_by_reference: true,
+            billing: BillingRelevance::Delivery,
+            movement_type: Some(s("GR_CUST_RETURN")),
+            ..ItemCategory::default()
+        },
     );
     let mut k = Kernel::new(c);
     stock(&mut k, "FG-1", "2", "2000000");
@@ -220,7 +235,12 @@ fn materials_196_specific_lot_delivery_and_customer_return() {
     c.inventory.split.insert(s("FG-1"), SplitValuation { types: Default::default(), batch: true });
     c.sales.item_categories.insert(
         s("REB"),
-        ItemCategory { value_by_reference: true, billing: BillingRelevance::Delivery, movement_type: Some(s("GR_CUST_RETURN")), ..ItemCategory::default() },
+        ItemCategory {
+            value_by_reference: true,
+            billing: BillingRelevance::Delivery,
+            movement_type: Some(s("GR_CUST_RETURN")),
+            ..ItemCategory::default()
+        },
     );
     let mut k = Kernel::new(c);
     let lot_in = |k: &mut Kernel, lot: &str, date: Date, value: &str| {

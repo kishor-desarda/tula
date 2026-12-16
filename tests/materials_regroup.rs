@@ -130,13 +130,7 @@ fn materials_006_grouped_plant_receipt_and_invoice_with_tax_into_stock() {
         c.accounts.insert(s(no), Account::new(name, AccountKind::Gl, true));
     }
     for (key, acc) in [(AutoKey::Stock, "300200"), (AutoKey::GrIr, "191120")] {
-        c.account_determination.push(AccountRule {
-            key,
-            valuation_class: Some(s("RAW@EXP")),
-            account: s(acc),
-            credit_account: None,
-            modifier: None,
-        });
+        c.account_determination.push(AccountRule { key, valuation_class: Some(s("RAW@EXP")), account: s(acc), credit_account: None, modifier: None });
     }
     c.inventory.valuation_groups.insert(s("P1"), s("EXP"));
     c.tax.country = s("IN");

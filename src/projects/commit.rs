@@ -123,7 +123,9 @@ pub(crate) fn requisition_wbs(cfg: &Config, r: &crate::planning::Requisition) ->
         return cfg.projects.networks.get(o).filter(|n| n.header_assigned).map(|n| n.element.clone());
     }
     match &r.segment {
-        crate::planning::Segment::Project { wbs } if cfg.controlling.projects.contains_key(wbs) && !super::pstock::valuated(cfg, wbs) => Some(wbs.clone()),
+        crate::planning::Segment::Project { wbs } if cfg.controlling.projects.contains_key(wbs) && !super::pstock::valuated(cfg, wbs) => {
+            Some(wbs.clone())
+        }
         _ => None,
     }
 }

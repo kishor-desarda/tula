@@ -41,10 +41,16 @@ fn projects_003_037_039_125_132_planning_and_earned_value() {
     k.config.projects.elements.insert(s("PM7.3"), ElementData { planning: false, ..ElementData::default() });
     assert_eq!(projects_refusal(refused(&mut k, &plan(&[("PM7.3", None, "600500", "100")]))), ProjectsRejection::NotPlanningElement(s("PM7.3")));
     assert_eq!(projects_refusal(refused(&mut k, &plan(&[("PM7.1", None, "860500", "-100")]))), ProjectsRejection::NotBillingElement(s("PM7.1")));
-    ok(&mut k, &proj_req(ProjectsRequest::Flag(FlagChange { element: s("PM7.2"), flag: Flag::Lock(LockKind::Planning), set: true, date: d(2026, 4, 10) })));
+    ok(
+        &mut k,
+        &proj_req(ProjectsRequest::Flag(FlagChange { element: s("PM7.2"), flag: Flag::Lock(LockKind::Planning), set: true, date: d(2026, 4, 10) })),
+    );
     let e = projects_refusal(refused(&mut k, &plan(&[("PM7.2", None, "510900", "100")])));
     assert_eq!(e, ProjectsRejection::SystemStatusForbids { element: s("PM7.2"), status: "locked for planning", transaction: Business::Plan });
-    ok(&mut k, &proj_req(ProjectsRequest::Flag(FlagChange { element: s("PM7.2"), flag: Flag::Lock(LockKind::Planning), set: false, date: d(2026, 4, 11) })));
+    ok(
+        &mut k,
+        &proj_req(ProjectsRequest::Flag(FlagChange { element: s("PM7.2"), flag: Flag::Lock(LockKind::Planning), set: false, date: d(2026, 4, 11) })),
+    );
     let doc = ok(
         &mut k,
         &plan(&[

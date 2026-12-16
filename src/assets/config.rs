@@ -95,7 +95,7 @@ pub struct AssetConfig {
     /// Write-up cap (AST-068): unplanned depreciation with the same value date as the
     /// write-up counts toward the cap. Default (absent): on, the reference behaviour (owner rule
     /// 2026-12-14); `Some(false)`: only unplanned depreciation dated before the write-up counts
-    /// (see aaco.md decision 26).
+    /// (see the asset spec decision 26).
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub write_up_cap_same_day: Option<bool>,
 }

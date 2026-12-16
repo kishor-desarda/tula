@@ -1,7 +1,6 @@
 //! Wave 3 material processes: goods movements by movement type, return to vendor, vendor
 //! credit memo and subsequent debit/credit, price change, material debit/credit, GR/IR
-//! maintenance and regrouping, stock as of a date. Rules in docs/rules/research/wave3.md;
-//! status in docs/rules/wave3-status.md.
+//! maintenance and regrouping, stock as of a date.
 
 use crate::engine::{
     account, check_scale, decimals, determine, determine_mod, mul, new_line, round_to, rt_for, share, standard_price, translate_rt, Draft,

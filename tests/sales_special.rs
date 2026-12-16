@@ -30,14 +30,24 @@ fn kc() -> Kernel {
         ("CONS_FILL", cat(BillingRelevance::None, None, Some(SalesSpecial::ConsignmentFillUp))),
         ("CONS_ISSUE", cat(BillingRelevance::Delivery, Some("GI_DELIVERY"), Some(SalesSpecial::ConsignmentIssue))),
         ("CONS_PICK", cat(BillingRelevance::None, None, Some(SalesSpecial::ConsignmentPickUp))),
-        ("CONS_RET", ItemCategory { value_by_reference: true, ..cat(BillingRelevance::Delivery, Some("GR_CUST_RETURN"), Some(SalesSpecial::ConsignmentReturn)) }),
+        (
+            "CONS_RET",
+            ItemCategory {
+                value_by_reference: true,
+                ..cat(BillingRelevance::Delivery, Some("GR_CUST_RETURN"), Some(SalesSpecial::ConsignmentReturn))
+            },
+        ),
         ("VP", cat(BillingRelevance::None, None, Some(SalesSpecial::PackagingIssue))),
         ("VR", cat(BillingRelevance::None, None, Some(SalesSpecial::PackagingReturn))),
         ("VB", cat(BillingRelevance::Delivery, Some("GI_DELIVERY"), Some(SalesSpecial::PackagingBilled))),
         ("SO_STOCK", cat(BillingRelevance::Delivery, Some("GI_DELIVERY"), Some(SalesSpecial::SalesOrderStock))),
         (
             "REB",
-            ItemCategory { value_by_reference: true, stock_type: Some(StockType::Blocked), ..cat(BillingRelevance::Delivery, Some("GR_CUST_RETURN"), None) },
+            ItemCategory {
+                value_by_reference: true,
+                stock_type: Some(StockType::Blocked),
+                ..cat(BillingRelevance::Delivery, Some("GR_CUST_RETURN"), None)
+            },
         ),
     ] {
         c.sales.item_categories.insert(s(k), v);

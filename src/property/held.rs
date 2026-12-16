@@ -1,4 +1,4 @@
-//! Non-current assets held for sale (property.md part D, IFRS 5 / its national equivalents).
+//! Non-current assets held for sale (the property spec part D, IFRS 5 / its national equivalents).
 //! The asset stays in the asset register (its values are unchanged; depreciation stops by the
 //! master's held-for-sale date, AST-060). Its carrying amount at the classification date is
 //! shown on the held-for-sale account against an offset account that reduces the asset

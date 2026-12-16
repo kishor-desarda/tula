@@ -1,5 +1,5 @@
-//! Use cases: procure-to-pay, payables and inventory of the sample company (catalogue in
-//! docs/usecases/p2p.md; test names follow its IDs). Every expected number is worked out by
+//! Use cases: procure-to-pay, payables and inventory of the sample company (test names follow
+//! the use-case IDs). Every expected number is worked out by
 //! hand in the comment above the assertion. The audit runs after every posting.
 //!
 //! Rates of the sample company: USD 83 from 1 Apr 2026, 84 from 1 Dec, 85 from 10 Dec;

@@ -1,4 +1,4 @@
-//! Replayable postings (docs/assurance.md): a document stamped with the hash of its request
+//! Replayable postings: a document stamped with the hash of its request
 //! and of the configuration in force is re-posted on the state it was posted on; the posting
 //! must reproduce the stored document byte for byte. The audit of a whole ledger replays the
 //! request log from an empty state.

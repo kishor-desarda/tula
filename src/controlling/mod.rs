@@ -1173,7 +1173,9 @@ fn within_limit(rec: &ControllingRecord) -> R<()> {
     }
     for ev in &rec.events {
         let bad = match ev {
-            ControllingEvent::Settled { local, group, .. } | ControllingEvent::Wip { local, group, .. } | ControllingEvent::Ra { local, group, .. } => over(&[*local, *group]),
+            ControllingEvent::Settled { local, group, .. }
+            | ControllingEvent::Wip { local, group, .. }
+            | ControllingEvent::Ra { local, group, .. } => over(&[*local, *group]),
             ControllingEvent::Delivered { quantity, local, group, .. } => over(&[*quantity, *local, *group]),
             ControllingEvent::Confirmed { yield_quantity, scrap, .. } => over(&[*yield_quantity, *scrap]),
             ControllingEvent::Variance { local, .. } => over(&[*local]),
@@ -1373,8 +1375,11 @@ pub fn audit(cfg: &Config, st: &State) -> Result<(), String> {
         }
         if d.reverses.is_none() && cfg.controlling.active() && d.controlling.as_deref().is_none_or(|r| lines_carry_entries(r.kind)) {
             let derived = d.controlling.as_deref().map_or(0, |r| r.entries.iter().filter(|e| e.line.is_some() && !e.statistical).count());
-            let need =
-                d.lines.iter().filter(|l| cfg.controlling.cost_elements.get(&l.account).is_some_and(|e| e.category == ElementCategory::Primary)).count();
+            let need = d
+                .lines
+                .iter()
+                .filter(|l| cfg.controlling.cost_elements.get(&l.account).is_some_and(|e| e.category == ElementCategory::Primary))
+                .count();
             if derived < need {
                 return Err(format!("document {n}: primary cost lines without controlling entries"));
             }

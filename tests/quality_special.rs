@@ -6,8 +6,8 @@
 //! 517200, consignment liability 274200, initial entry clearing 278010, inventory differences
 //! 233000. The audit (quality stock = open lots, own and special) runs after every step.
 
-mod materials_common;
 mod materials_b_common;
+mod materials_common;
 use ledger_kernel::logistics::*;
 use ledger_kernel::phys_inventory::*;
 use ledger_kernel::quality::*;
@@ -15,8 +15,8 @@ use ledger_kernel::sample::dec;
 use ledger_kernel::special_stock::{SpecialAction as A, SpecialKind as K};
 use ledger_kernel::stock_transfer::{TransferStep, TwoStepTransfer};
 use ledger_kernel::*;
-use materials_common::*;
 use materials_b_common::*;
+use materials_common::*;
 use rust_decimal::Decimal;
 use LineRole as L;
 
@@ -35,7 +35,9 @@ fn kq(special_stock_lots: bool, lots_follow_stock: bool) -> Kernel {
             });
         }
     }
-    for (b, mt) in [(Bucket::Unrestricted, "TR_QI_FREE"), (Bucket::Blocked, "TR_QI_BLOCKED"), (Bucket::Scrap, "GI_SCRAP"), (Bucket::Sample, "GI_SAMPLE")] {
+    for (b, mt) in
+        [(Bucket::Unrestricted, "TR_QI_FREE"), (Bucket::Blocked, "TR_QI_BLOCKED"), (Bucket::Scrap, "GI_SCRAP"), (Bucket::Sample, "GI_SAMPLE")]
+    {
         c.quality.decision_movements.push(DecisionMovement { bucket: b, origin: None, from: StockType::Quality, movement: s(mt) });
     }
     c.quality.special_stock_lots = Some(special_stock_lots);
@@ -43,7 +45,9 @@ fn kq(special_stock_lots: bool, lots_follow_stock: bool) -> Kernel {
     let mut a = Account::new("Inventory differences", AccountKind::Gl, true);
     a.pl_type = Some(s("X"));
     c.accounts.insert(s("233000"), a);
-    for (mt, desc, kind) in [("PI_GAIN", "Physical inventory gain", MovementKind::Receipt), ("PI_LOSS", "Physical inventory loss", MovementKind::Issue)] {
+    for (mt, desc, kind) in
+        [("PI_GAIN", "Physical inventory gain", MovementKind::Receipt), ("PI_LOSS", "Physical inventory loss", MovementKind::Issue)]
+    {
         c.movement_types.insert(
             s(mt),
             MovementType {

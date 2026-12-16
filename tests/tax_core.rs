@@ -5,8 +5,8 @@ mod tax_common;
 use ledger_kernel::sample::{self, dec};
 use ledger_kernel::tax::*;
 use ledger_kernel::*;
-use tax_common::*;
 use rust_decimal::Decimal;
+use tax_common::*;
 
 const NOV15: Date = Date::new(2026, 11, 15);
 const DEC5: Date = Date::new(2026, 12, 5);

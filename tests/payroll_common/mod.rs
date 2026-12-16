@@ -1,5 +1,5 @@
 //! Shared set-up of the payroll and employee-benefits tests (tests/pay.rs,
-//! tests/ben.rs, the payroll spec and benefits.md).
+//! tests/ben.rs, the payroll spec and the benefits spec).
 //!
 //! The sample company (INR, group currency USD; USD -> INR 83 from 1 Apr 2026, 84 from 1 Dec
 //! 2026, 85 from 10 Dec 2026) with employees and payees as vendors, payroll accounts, wage types

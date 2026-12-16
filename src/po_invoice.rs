@@ -506,7 +506,7 @@ fn quantity_block(inv: &mut Inv, status: &LineStatus, excess: Decimal, value_loc
 
 /// Receipts as earlier lines of the same invoice leave them: two lines on one receipt (or on
 /// the oldest open ones) share what is open instead of each invoicing all of it
-/// (docs/robustness.md).
+///.
 fn with_earlier_lines(inv: &Inv, items: Vec<(ItemRef, ReceiptItem)>) -> Vec<(ItemRef, ReceiptItem)> {
     items
         .into_iter()
@@ -802,7 +802,7 @@ fn build(cfg: &Config, st: &State, r: &OrderInvoice, opts: Opts) -> R<Draft> {
     }
     let dd = decimals(cfg, &r.currency)?;
     // Amounts beyond the largest line amount are refused before they are summed, so the sums
-    // of the invoice cannot overflow (docs/robustness.md).
+    // of the invoice cannot overflow.
     let amounts = r.lines.iter().map(|l| l.amount).chain(r.gl_lines.iter().map(|l| l.amount)).chain(r.material_lines.iter().map(|l| l.amount));
     if amounts.chain(r.gross).chain(r.unplanned_cost).any(|a| a.abs() > crate::engine::MAX_AMOUNT) {
         return Err(Rejection::Overflow);

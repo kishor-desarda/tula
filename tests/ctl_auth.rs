@@ -3,12 +3,12 @@
 
 mod ctl_common;
 
+use ctl_common::*;
 use ledger_kernel::controls::auth::{self, Scope};
 use ledger_kernel::controls::reports;
 use ledger_kernel::controls::*;
 use ledger_kernel::sample::{self, dec};
 use ledger_kernel::*;
-use ctl_common::*;
 
 const NOV5: Date = Date::new(2026, 11, 5);
 const DEC10: Date = Date::new(2026, 12, 10);

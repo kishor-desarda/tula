@@ -21,7 +21,12 @@ fn kq() -> Kernel {
         certificate: CertificateControl::None,
         cost_center: Some(s("CC-100")),
     });
-    c.quality.decision_movements.push(DecisionMovement { bucket: Bucket::Unrestricted, origin: None, from: StockType::Quality, movement: s("TR_QI_FREE") });
+    c.quality.decision_movements.push(DecisionMovement {
+        bucket: Bucket::Unrestricted,
+        origin: None,
+        from: StockType::Quality,
+        movement: s("TR_QI_FREE"),
+    });
     Kernel::new(c)
 }
 

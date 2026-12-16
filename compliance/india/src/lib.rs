@@ -1,4 +1,4 @@
-//! Compliance pack for India (stage 1 skeleton, docs/localization.md).
+//! Compliance pack for India (stage 1 skeleton).
 //!
 //! The kernel's existing India modules (goods and services tax, tax deducted and collected at
 //! source, statutory reports, foreign-trade rules) still live in the kernel and are used as they

@@ -4,12 +4,12 @@
 
 mod dims_common;
 
+use dims_common::*;
 use ledger_kernel::dims::alloc::*;
 use ledger_kernel::dims::*;
 use ledger_kernel::rules::*;
 use ledger_kernel::sample::{self, dec};
 use ledger_kernel::*;
-use dims_common::*;
 use rust_decimal::Decimal;
 use std::collections::BTreeMap;
 

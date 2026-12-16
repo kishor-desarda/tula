@@ -4,12 +4,12 @@
 
 mod gl_common;
 
+use gl_common::*;
 use ledger_kernel::closing::trial_balance;
 use ledger_kernel::gl::model::*;
 use ledger_kernel::gl::statements::{self, NOT_ASSIGNED};
 use ledger_kernel::sample::dec;
 use ledger_kernel::*;
-use gl_common::*;
 use rust_decimal::Decimal;
 
 const NOV5: Date = Date::new(2026, 11, 5);

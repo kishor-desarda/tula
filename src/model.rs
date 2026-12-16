@@ -909,14 +909,14 @@ pub struct Config {
     /// Purchase-order lines, stock types, delivery costs and invoice controls.
     #[serde(default)]
     pub logistics: crate::logistics::LogisticsConfig,
-    /// Foreign trade and customs: licences, incentive accounts, legal periods (trade.md).
+    /// Foreign trade and customs: licences, incentive accounts, legal periods (the trade spec).
     #[serde(default)]
     pub trade: crate::trade::TradeConfig,
     /// Settlement documents: shipment costs, agency business, variance transfer to
     /// profitability (`commerce`); `None` = off.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub commerce: Option<Box<crate::commerce::CommerceConfig>>,
-    /// Indian statutory reporting settings: MSME data, thresholds, statutory dues (statutory.md).
+    /// Indian statutory reporting settings: MSME data, thresholds, statutory dues (the statutory spec).
     #[serde(default)]
     pub statutory: crate::statutory::StatutoryConfig,
     /// Approvals, access control and internal controls (the controls spec); `None` =
@@ -999,7 +999,7 @@ pub struct Config {
     /// (the expenses spec); `None` = the area is off.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub expenses: Option<Box<crate::expenses::ExpenseConfig>>,
-    /// Assurance: replayable postings (docs/assurance.md). Off by default.
+    /// Assurance: replayable postings. Off by default.
     #[serde(default, skip_serializing_if = "crate::assurance::AssuranceConfig::is_off")]
     pub assurance: crate::assurance::AssuranceConfig,
 }
@@ -1922,7 +1922,7 @@ pub struct Document {
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub expenses: Option<Box<crate::expenses::ExpenseRecord>>,
     /// Hashes of the request and configuration that produced the document, when the company
-    /// keeps replayable postings (docs/assurance.md); absent otherwise, so the hash of every
+    /// keeps replayable postings; absent otherwise, so the hash of every
     /// other document is unchanged.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub replay: Option<crate::assurance::ReplayStamp>,

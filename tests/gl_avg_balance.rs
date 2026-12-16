@@ -11,11 +11,11 @@
 
 mod gl_common;
 
+use gl_common::*;
 use ledger_kernel::calendar::FactoryCalendar;
 use ledger_kernel::gl::avg_balance::*;
 use ledger_kernel::sample::dec;
 use ledger_kernel::*;
-use gl_common::*;
 use std::collections::BTreeMap;
 
 const OCT1: Date = Date::new(2026, 10, 1);

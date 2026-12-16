@@ -1,5 +1,5 @@
 //! Assurance: proofs about the ledger that go beyond the auditor's internal consistency
-//! (docs/assurance.md).
+//!.
 //!
 //! * `replay`: a document can carry the hash of the request that produced it and of the
 //!   configuration in force; re-running the posting must give the identical document.

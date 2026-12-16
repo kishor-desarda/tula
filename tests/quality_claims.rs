@@ -21,7 +21,12 @@ fn kq() -> Kernel {
         certificate: CertificateControl::None,
         cost_center: Some(s("CC-100")),
     });
-    c.quality.decision_movements.push(DecisionMovement { bucket: Bucket::Unrestricted, origin: None, from: StockType::Quality, movement: s("TR_QI_FREE") });
+    c.quality.decision_movements.push(DecisionMovement {
+        bucket: Bucket::Unrestricted,
+        origin: None,
+        from: StockType::Quality,
+        movement: s("TR_QI_FREE"),
+    });
     c.quality.recovery_account = Some(s("601000"));
     let mut a = Account::new("Recoveries from suppliers", AccountKind::Gl, false);
     a.pl_type = Some(s("X"));

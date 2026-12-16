@@ -4,13 +4,13 @@
 
 mod group_common;
 
+use group_common::*;
 use ledger_kernel::gl::changes;
 use ledger_kernel::gl::model::{ChangeField, FieldChange, FieldChanges, GlRequest};
 use ledger_kernel::group::report::ReconStatus;
 use ledger_kernel::group::*;
 use ledger_kernel::sample::dec;
 use ledger_kernel::*;
-use group_common::*;
 
 fn charge(amount: &str) -> CrossCompany {
     CrossCompany {

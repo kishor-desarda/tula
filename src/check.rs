@@ -159,7 +159,7 @@ pub fn audit(cfg: &Config, st: &State) -> Result<(), String> {
     for (k, set) in &numbers {
         let Some(range) = cfg.series.get(&k.0) else { continue };
         // A width the engine refuses is reported, not handed to the formatter (it panics on
-        // very large widths; docs/robustness.md).
+        // very large widths).
         if range.digits > crate::engine::MAX_NUMBER_DIGITS {
             return Err(format!("series {} has {} digits, more than {}", k.0, range.digits, crate::engine::MAX_NUMBER_DIGITS));
         }

@@ -1,5 +1,5 @@
 //! Withholding on invoices against purchase-order lines (found by the end-to-end company year,
-//! docs/HANDOVER.md "Integration gaps"): the vendor's invoice-time withholding types apply to a
+//! the "integration gaps" list): the vendor's invoice-time withholding types apply to a
 //! logistics invoice as to a taxed journal; a vendor without types is not touched.
 
 mod materials_common;

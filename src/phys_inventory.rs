@@ -9,8 +9,8 @@
 //! vendor-owned and non-valuated stock changes quantity only.
 
 use crate::engine::Draft;
-use crate::logistics::*;
 use crate::inventory_state::{Change, InventoryRecord};
+use crate::logistics::*;
 use crate::model::*;
 use crate::special_stock::rule;
 use crate::state::State;
@@ -307,7 +307,8 @@ pub(crate) fn check_block(st: &State, req: &Request, d: &Draft) -> R<()> {
         return Ok(());
     }
     if let Some(reversed) = crate::engine::reversed_document(req) {
-        let counts = st.documents.get(reversed).and_then(|o| o.logistics.as_ref()).and_then(|l| l.inventory.as_ref()).is_some_and(|m| !m.counts.is_empty());
+        let counts =
+            st.documents.get(reversed).and_then(|o| o.logistics.as_ref()).and_then(|l| l.inventory.as_ref()).is_some_and(|m| !m.counts.is_empty());
         if counts {
             return Ok(());
         }

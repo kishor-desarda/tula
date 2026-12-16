@@ -7,11 +7,11 @@
 
 mod controlling_common;
 mod maintenance_c_common;
+use controlling_common::*;
 use ledger_kernel::controlling::*;
 use ledger_kernel::maint::*;
 use ledger_kernel::sample::dec;
 use ledger_kernel::*;
-use controlling_common::*;
 use maintenance_c_common::*;
 
 #[test]

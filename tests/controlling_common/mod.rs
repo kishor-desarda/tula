@@ -109,7 +109,12 @@ pub fn cfg() -> Config {
     c.series.insert(s("CO"), Series::new("CO", 8, false, None));
     c.materials.insert(
         s("FG-5"),
-        Material { description: s("Machine"), valuation_class: s("FINISHED"), price_control: PriceControl::Standard, standard_price: Some(dec("5500")) },
+        Material {
+            description: s("Machine"),
+            valuation_class: s("FINISHED"),
+            price_control: PriceControl::Standard,
+            standard_price: Some(dec("5500")),
+        },
     );
     c.materials.insert(
         s("SF-1"),

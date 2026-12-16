@@ -212,7 +212,10 @@ fn quality_013_029_032_gates_and_receipt_reversal() {
     );
     assert!(matches!(no(&mut k, &ret), Rejection::Quality { .. }));
     // Nothing usable: consumption from unrestricted finds no stock.
-    assert!(matches!(no(&mut k, &sm_with("GI_CC", nov(3), "M-100", "1", |m| m.cost_center = Some(s("CC-100")))), Rejection::InsufficientStock { .. }));
+    assert!(matches!(
+        no(&mut k, &sm_with("GI_CC", nov(3), "M-100", "1", |m| m.cost_center = Some(s("CC-100")))),
+        Rejection::InsufficientStock { .. }
+    ));
     // QUA-013: the receipt is reversed while the lot is untouched: the lot is cancelled.
     let r = ok(&mut k, &rev(&g.number, nov(3)));
     same(&r, vec![row(L::Stock, "441400", "-12000"), row(L::GrIr, "270200", "12000")]);

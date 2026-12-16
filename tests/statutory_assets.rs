@@ -3,8 +3,8 @@
 #![allow(clippy::type_complexity)]
 
 mod assets_support;
-use ledger_kernel::statutory::fixed_assets::*;
 use assets_support::*;
+use ledger_kernel::statutory::fixed_assets::*;
 use std::collections::BTreeSet;
 
 fn at(class: &str, description: &str, location: Option<&str>) -> AssetMaster {

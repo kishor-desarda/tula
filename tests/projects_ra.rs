@@ -78,7 +78,10 @@ fn projects_086_090_096_results_analysis_on_the_contract() {
     let wip = ok(&mut k, &ra("PM7.3", d(2026, 5, 31)));
     assert_eq!(by_account(&wip), amounts(&[("843900", "500000"), ("978400", "-500000")]));
     // A lower element without a key is not a project-result-valuation object.
-    assert_eq!(controlling_refusal(refused(&mut k, &ra("PM7.1", d(2026, 5, 31)))), ControllingRejection::NotConfigured("project-result-valuation key"));
+    assert_eq!(
+        controlling_refusal(refused(&mut k, &ra("PM7.1", d(2026, 5, 31)))),
+        ControllingRejection::NotConfigured("project-result-valuation key")
+    );
     bill(&mut k, "4000000", d(2026, 6, 10));
     let june = ok(&mut k, &ra("PM7", d(2026, 6, 30)));
     assert_eq!(by_account(&june), amounts(&[("842700", "-2000000"), ("843000", "-2000000"), ("861500", "4000000")]));
@@ -96,7 +99,12 @@ fn projects_093_094_change_of_estimate_and_variable_consideration() {
     let may = ok(&mut k, &ra("PM7", d(2026, 5, 31)));
     assert_eq!(by_account(&may), amounts(&[("842700", "5000000"), ("861500", "-5000000")]));
     let change = |amount: &str, reason: &str| {
-        proj_req(ProjectsRequest::PriceChange(ContractPriceChange { element: s("PM7"), date: d(2026, 6, 15), amount: dec(amount), reason: s(reason) }))
+        proj_req(ProjectsRequest::PriceChange(ContractPriceChange {
+            element: s("PM7"),
+            date: d(2026, 6, 15),
+            amount: dec(amount),
+            reason: s(reason),
+        }))
     };
     assert_eq!(projects_refusal(refused(&mut k, &change("-500000", " "))), ProjectsRejection::Invalid("a price change needs an amount and a reason"));
     let ld = ok(&mut k, &change("-500000", "liquidated damages: 5 weeks late"));
@@ -234,7 +242,10 @@ fn projects_091_down_payments_in_results_analysis() {
 fn projects_099_cut_off_reversal_and_final_run() {
     let mut k = contract(RaMethod::Poc, "10000000", "8000000");
     options(&mut k, "PM7").cutoff = Some((2026, 2));
-    assert_eq!(projects_refusal(refused(&mut k, &ra("PM7", d(2026, 5, 31)))), ProjectsRejection::Invalid("project result valuation is frozen up to the cut-off period"));
+    assert_eq!(
+        projects_refusal(refused(&mut k, &ra("PM7", d(2026, 5, 31)))),
+        ProjectsRejection::Invalid("project result valuation is frozen up to the cut-off period")
+    );
     let june = ok(&mut k, &ra("PM7", d(2026, 6, 30)));
     assert_eq!(by_account(&june), amounts(&[("842700", "5000000"), ("861500", "-5000000")]));
     ok(&mut k, &reverse(&june.number, d(2026, 6, 30)));

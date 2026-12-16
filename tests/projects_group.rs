@@ -14,9 +14,24 @@ use rust_decimal::Decimal;
 fn company(code: &str, other: &str) -> Config {
     let mut c = cfg();
     c.company = s(code);
-    for (no, name) in
-        [(match &other[2..] { "01" => s("272800"), "02" => s("273000"), x => panic!("no receivable account for company {x}") }, "Receivable from affiliated company"), (match &other[2..] { "01" => s("276010"), "02" => s("276210"), x => panic!("no payable account for company {x}") }, "Payable to affiliated company")]
-    {
+    for (no, name) in [
+        (
+            match &other[2..] {
+                "01" => s("272800"),
+                "02" => s("273000"),
+                x => panic!("no receivable account for company {x}"),
+            },
+            "Receivable from affiliated company",
+        ),
+        (
+            match &other[2..] {
+                "01" => s("276010"),
+                "02" => s("276210"),
+                x => panic!("no payable account for company {x}"),
+            },
+            "Payable to affiliated company",
+        ),
+    ] {
         c.accounts.insert(no, Account { open_items: true, ..Account::new(name, AccountKind::Gl, false) });
     }
     c.projects.elements.insert(s("PM7.3"), ElementData { company: Some(s("PM02")), ..ElementData::default() });
@@ -27,8 +42,16 @@ fn group() -> Group {
     let pair = |c: &str, p: &str| PairAccounts {
         company: s(c),
         partner_company: s(p),
-        receivable: match &p[2..] { "01" => s("272800"), "02" => s("273000"), x => panic!("no receivable account for company {x}") },
-        payable: match &p[2..] { "01" => s("276010"), "02" => s("276210"), x => panic!("no payable account for company {x}") },
+        receivable: match &p[2..] {
+            "01" => s("272800"),
+            "02" => s("273000"),
+            x => panic!("no receivable account for company {x}"),
+        },
+        payable: match &p[2..] {
+            "01" => s("276010"),
+            "02" => s("276210"),
+            x => panic!("no payable account for company {x}"),
+        },
         receivable_partner: None,
         payable_partner: None,
     };
@@ -47,7 +70,12 @@ fn group() -> Group {
 }
 
 fn jl(account: &str, amount: &str, w: Option<&str>) -> JournalLine {
-    JournalLine { account: s(account), amount: dec(amount), controlling: w.map(ledger_kernel::controlling::ControllingAssign::wbs), ..Default::default() }
+    JournalLine {
+        account: s(account),
+        amount: dec(amount),
+        controlling: w.map(ledger_kernel::controlling::ControllingAssign::wbs),
+        ..Default::default()
+    }
 }
 
 /// PROJ-010: PM01 pays the erection subcontractor 1,50,000 for PM7.3, which belongs to PM02. A

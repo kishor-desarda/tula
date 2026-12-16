@@ -1,5 +1,5 @@
-//! Output GST on the sale of a fixed asset by the tax module (issue #268; aaco.md AST-116,
-//! tax.md TAX-184): the tax code comes from the request or the company default, else from the
+//! Output GST on the sale of a fixed asset by the tax module (issue #268; the asset spec AST-116,
+//! the tax spec TAX-184): the tax code comes from the request or the company default, else from the
 //! determination by place of supply; the tax lines carry tax items for the return; the gain
 //! or loss stays on the net sale value; reversing the sale reverses the tax.
 //!
@@ -9,10 +9,10 @@
 //! Customers: C-1 in Maharashtra (27), C-2 in Karnataka (29).
 
 mod assets_support;
+use assets_support::*;
 use ledger_kernel::tax::{self, *};
 use ledger_kernel::tax_gst::{self, ReturnSelection};
 use ledger_kernel::{Account, AccountKind, AccountRule, AutoKey};
-use assets_support::*;
 
 fn comp(key: &str, head: &str, rate: &str) -> TaxComponent {
     TaxComponent {

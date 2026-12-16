@@ -3,10 +3,10 @@
 
 mod cons_common;
 
+use cons_common::*;
 use ledger_kernel::consol::*;
 use ledger_kernel::group::{report::ReconStatus, *};
 use ledger_kernel::Date;
-use cons_common::*;
 use rust_decimal::Decimal;
 
 /// Parent with GS01 (USD, 100 %, bought for 40,000 at 80) and GS02 (INR, 80 %, 6,00,000).

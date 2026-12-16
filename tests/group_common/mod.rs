@@ -24,11 +24,19 @@ pub const NOV20: Date = Date::new(2026, 11, 20);
 
 /// Pair accounts: receivable from and payable to each affiliated company (PM01, PM02).
 pub fn receivable(partner: &str) -> String {
-    match &partner[2..] { "01" => s("272800"), "02" => s("273000"), x => panic!("no receivable account for company {x}") }
+    match &partner[2..] {
+        "01" => s("272800"),
+        "02" => s("273000"),
+        x => panic!("no receivable account for company {x}"),
+    }
 }
 
 pub fn payable(partner: &str) -> String {
-    match &partner[2..] { "01" => s("276010"), "02" => s("276210"), x => panic!("no payable account for company {x}") }
+    match &partner[2..] {
+        "01" => s("276010"),
+        "02" => s("276210"),
+        x => panic!("no payable account for company {x}"),
+    }
 }
 
 fn movement(description: &str, kind: MovementKind, modifier: &str) -> MovementType {

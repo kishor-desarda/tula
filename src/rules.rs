@@ -4,7 +4,7 @@
 //! without changing engine code. The rules are plain data (JSON), evaluated by a small,
 //! deterministic interpreter: no user code runs inside the engine.
 //!
-//! Order for one posting (see docs/rules/validation-substitution.md):
+//! Order for one posting:
 //!   1. header substitutions, 2. header validations,
 //!   3. for each line: line substitutions, then line validations,
 //!   4. document validations (may look across all lines).

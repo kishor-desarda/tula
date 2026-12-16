@@ -180,12 +180,18 @@ fn projects_006_flags_kept_while_values_exist() {
     let mut k = kernel();
     start(&mut k, "PM7", d(2026, 5, 1));
     ok(&mut k, &cost(d(2026, 5, 5), "600500", "10000", "PM7.2"));
-    let e = projects_refusal(refused(&mut k, &proj_req(ProjectsRequest::MasterChange(change("PM7.2", MasterField::AccountAssignment(false), d(2026, 5, 6))))));
+    let e = projects_refusal(refused(
+        &mut k,
+        &proj_req(ProjectsRequest::MasterChange(change("PM7.2", MasterField::AccountAssignment(false), d(2026, 5, 6)))),
+    ));
     assert_eq!(e, ProjectsRejection::FlagInUse { element: s("PM7.2"), flag: "account assignment" });
     let c = change("PM7.3", MasterField::AccountAssignment(false), d(2026, 5, 6));
     ok(&mut k, &proj_req(ProjectsRequest::MasterChange(c.clone())));
     structure::apply_change(&mut k.config, &c);
-    assert_eq!(controlling_err(refused(&mut k, &cost(d(2026, 5, 7), "600500", "5000", "PM7.3"))), ControllingRejection::NotAccountAssignment(s("PM7.3")));
+    assert_eq!(
+        controlling_err(refused(&mut k, &cost(d(2026, 5, 7), "600500", "5000", "PM7.3"))),
+        ControllingRejection::NotAccountAssignment(s("PM7.3"))
+    );
     ok(&mut k, &ctrlfx::journal(d(2026, 5, 8), vec![ctrlfx::l("111400", "50000"), ctrlfx::l("860500", "-50000").wbs("PM7")]));
     let e = projects_refusal(refused(&mut k, &proj_req(ProjectsRequest::MasterChange(change("PM7", MasterField::Billing(false), d(2026, 5, 9))))));
     assert_eq!(e, ProjectsRejection::FlagInUse { element: s("PM7"), flag: "billing" });

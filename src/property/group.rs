@@ -1,4 +1,4 @@
-//! Disposal groups held for sale (property.md part H; IFRS 5 and its national equivalents).
+//! Disposal groups held for sale (the property spec part H; IFRS 5 and its national equivalents).
 //!
 //! A disposal group is a set of assets of the asset register (non-current assets within the
 //! measurement scope) together with goodwill allocated to it, other assets carried under their
