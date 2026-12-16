@@ -1,0 +1,66 @@
+name: Bug report
+description: A posting, rejection or report that is wrong, or a crash.
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for reporting. Security problems (a way to corrupt the ledger, skip a rule or crash the
+        engine on purpose) go through **Security > Report a vulnerability** instead, not a public issue.
+        Never paste real client data, credentials or proprietary material.
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened
+      description: The posting, rejection, report or error you got.
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: What you expected
+      description: The result you expected, and the accounting standard, law or rule it is based on if relevant.
+    validations:
+      required: true
+  - type: textarea
+    id: reproduce
+    attributes:
+      label: How to reproduce
+      description: The request (JSON or Rust) and the configuration, or a failing test. The smaller the better.
+      render: rust
+    validations:
+      required: true
+  - type: dropdown
+    id: area
+    attributes:
+      label: Area
+      options:
+        - General ledger
+        - Payables and receivables
+        - Tax
+        - Inventory and materials
+        - Sales and revenue
+        - Controlling, production and projects
+        - Assets, leases and real estate
+        - People, grants and expenses
+        - Treasury and group
+        - Controls, reporting and compliance packs
+        - Python bindings
+        - Build, tests or documentation
+        - Not sure
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Version or commit
+      placeholder: e.g. main at 1a2b3c4
+  - type: checkboxes
+    id: checks
+    attributes:
+      label: Checks
+      options:
+        - label: I searched the existing issues.
+          required: true
+        - label: The report contains no confidential or proprietary data.
+          required: true

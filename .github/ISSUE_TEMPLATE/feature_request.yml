@@ -1,0 +1,42 @@
+name: Feature request
+description: A business process, rule or report the kernel should support.
+labels: ["enhancement"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        tula is an engine, not a finished ERP: requests for screens, databases or workflows belong in
+        the application you build on top of it. Requests for business rules, postings and reports belong here.
+  - type: textarea
+    id: need
+    attributes:
+      label: The business need
+      description: What a company needs to do, in business terms, and who needs it.
+    validations:
+      required: true
+  - type: textarea
+    id: rules
+    attributes:
+      label: Accounting and legal rules
+      description: The postings you expect (debit and credit), and the standards or laws that apply (Ind AS, IFRS, GST, ...).
+    validations:
+      required: true
+  - type: textarea
+    id: example
+    attributes:
+      label: Worked example
+      description: A small example with the numbers worked out by hand. This becomes the test.
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: Alternatives considered
+      description: Can configuration or a compliance pack already do this?
+  - type: checkboxes
+    id: checks
+    attributes:
+      label: Checks
+      options:
+        - label: I searched the existing issues.
+          required: true
+        - label: The description is my own words and contains no proprietary material.
+          required: true

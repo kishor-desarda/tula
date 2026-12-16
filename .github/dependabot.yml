@@ -1,0 +1,19 @@
+# Dependabot keeps the GitHub Actions used by the workflows up to date.
+#
+# Rust dependencies are deliberately not managed here: they are vendored in `vendor/` for
+# offline builds, and Dependabot would update Cargo.lock without updating `vendor/`, which
+# breaks the build. Update them by hand as described in CONTRIBUTING.md.
+version: 2
+updates:
+  - package-ecosystem: "github-actions"
+    directory: "/"
+    schedule:
+      interval: "weekly"
+      day: "monday"
+    groups:
+      actions:
+        patterns: ["*"]
+    commit-message:
+      prefix: "ci"
+    labels: ["dependencies", "ci"]
+    open-pull-requests-limit: 5

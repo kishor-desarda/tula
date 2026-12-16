@@ -1,3 +1,9 @@
+> [!IMPORTANT]
+> **tula is not an ERP. It is the engine of an ERP.** It is not a ready-made product that you install
+> and start using: there are no screens, no database, no logins and no menus. Think of it as the engine
+> of a car, not the car. You, or your developers, build the application around it, and tula makes sure
+> every posting that application makes follows the accounting rules.
+
 <p align="center">
   <img src="logo.svg" width="520" alt="tula: the open-source business kernel in Rust">
 </p>
@@ -312,6 +318,15 @@ LIFO · moving average · cost accounting · controlling · accounts payable · 
 GST · TDS · VAT · sales tax · IFRS 15 · IFRS 16 · Ind AS · fixed assets · depreciation · lease
 accounting · revenue recognition · consolidation · treasury · multi-currency · deterministic ·
 event sourcing · audit trail · fintech · embedded finance · AI agent tools · LLM tool calling
+
+---
+
+## Contributing
+
+Bug reports, accounting questions, worked examples and code are all welcome. Read
+[CONTRIBUTING.md](CONTRIBUTING.md) for setup, the rules every change must keep and the checks to run,
+and the [Code of Conduct](CODE_OF_CONDUCT.md). Report security problems privately as described in
+[SECURITY.md](SECURITY.md).
 
 ---
 

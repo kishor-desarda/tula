@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Report a security vulnerability
+    url: https://github.com/kishor-desarda/tula/security/advisories/new
+    about: Report security problems privately, not as a public issue.
+  - name: Read the contribution guide
+    url: https://github.com/kishor-desarda/tula/blob/main/CONTRIBUTING.md
+    about: How to set up, test and propose changes.
