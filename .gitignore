@@ -1,0 +1,16 @@
+# Cargo build output (root only; vendor/ sources are committed as-is)
+/target/
+/fuzz/target/
+/fuzz/artifacts/
+/fuzz/coverage/
+
+# Editors / OS
+.DS_Store
+.idea/
+.vscode/
+*.swp
+
+# Python bindings build
+*.so
+*.pyd
+__pycache__/

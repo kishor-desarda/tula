@@ -1,0 +1,46 @@
+# Test profiles:
+#   ci        pull requests: everything except the heavy and nightly-only tests
+#   ci-merge  push to main: everything except the nightly-only tests
+#   nightly   the scheduled run: everything (the workflow also ignores the default filter)
+# Heavy and slow tests are kept out of pull requests by these named filters, never by #[ignore].
+
+[profile.ci]
+default-filter = "not (binary(invariants)) and not (test(/nightly_only/))"
+fail-fast = false
+slow-timeout = { period = "60s" }
+final-status-level = "slow"
+failure-output = "immediate-final"
+retries = 0
+
+[profile.ci.junit]
+path = "junit.xml"
+
+[profile.ci-merge]
+default-filter = "not (test(/nightly_only/))"
+fail-fast = false
+slow-timeout = { period = "60s" }
+final-status-level = "slow"
+failure-output = "immediate-final"
+retries = 0
+
+[profile.ci-merge.junit]
+path = "junit.xml"
+
+[profile.nightly]
+fail-fast = false
+slow-timeout = { period = "120s" }
+final-status-level = "slow"
+failure-output = "immediate-final"
+retries = 0
+
+[profile.nightly.junit]
+path = "junit.xml"
+
+# The slowest binary starts first so it never ends a run alone.
+[[profile.ci-merge.overrides]]
+filter = "binary(invariants)"
+priority = 100
+
+[[profile.nightly.overrides]]
+filter = "binary(invariants)"
+priority = 100

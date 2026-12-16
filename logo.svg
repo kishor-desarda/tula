@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="600" height="180" viewBox="0 0 600 180" role="img" aria-label="tula: the business kernel">
+  <title>tula</title>
+  <style>
+    .base{fill:#2F4A3A}.mid{fill:#8FA38A}.top{fill:#B7AA94}
+    .word{fill:#2F4A3A;font-family:Georgia,'Iowan Old Style','Times New Roman',serif;font-size:96px;letter-spacing:2px}
+    .tag{fill:#6B7F68;font-family:-apple-system,'Segoe UI',Helvetica,Arial,sans-serif;font-size:20px;letter-spacing:1px}
+    .rule{stroke:#B7AA94;stroke-width:2}
+    @media (prefers-color-scheme: dark){
+      .base{fill:#4E7A5F}.word{fill:#E6EDE4}.tag{fill:#A9B8A5}
+    }
+  </style>
+  <g transform="translate(-14 -24)">
+    <path class="base" d="M40 150 C40 132 76 126 104 127 C138 128 162 136 162 151 C162 166 132 173 100 173 C66 173 40 166 40 150 Z"/>
+    <path class="mid" d="M58 109 C58 96 82 91 102 91 C124 91 144 97 144 109 C144 121 122 126 100 126 C78 126 58 121 58 109 Z"/>
+    <path class="top" d="M76 76 C76 66 88 61 100 61 C114 61 126 66 126 76 C126 86 112 91 100 91 C88 91 76 86 76 76 Z"/>
+  </g>
+  <text class="word" x="184" y="104">tula</text>
+  <line class="rule" x1="188" y1="122" x2="572" y2="122"/>
+  <text class="tag" x="188" y="150" textLength="384" lengthAdjust="spacing">THE BUSINESS KERNEL</text>
+</svg>

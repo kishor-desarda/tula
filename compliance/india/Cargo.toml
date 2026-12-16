@@ -1,0 +1,11 @@
+[package]
+name = "ledger-compliance-india"
+version = "0.1.0"
+edition = "2021"
+license = "Apache-2.0"
+publish = false
+description = "Compliance pack (India) for the ledger kernel: configuration builders and the posting hook"
+
+[dependencies]
+ledger-kernel = { path = "../.." }
+rust_decimal = { version = "1", features = ["serde"] }

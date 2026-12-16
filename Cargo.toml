@@ -1,0 +1,50 @@
+[package]
+name = "ledger-kernel"
+version = "0.1.0"
+edition = "2021"
+license = "Apache-2.0"
+publish = false
+description = "Business kernel: an embeddable engine for business operations with a pure, deterministic double-entry posting core, multi-currency ledger, inventory valuation, tax, assets, leases, revenue recognition and consolidation"
+repository = "https://github.com/kishor-desarda/tula"
+readme = "README.md"
+keywords = ["accounting", "erp", "ledger", "double-entry", "bookkeeping"]
+categories = ["finance", "data-structures"]
+
+# The kernel stays the root package; compliance packs are workspace members that depend on it
+# (the kernel never depends on a pack). docs/localization.md.
+[workspace]
+members = [".", "compliance/india", "compliance/us"]
+exclude = ["fuzz"]
+
+[lib]
+name = "ledger_kernel"
+crate-type = ["rlib", "cdylib"]
+
+[features]
+python = ["dep:pyo3"]
+
+[dependencies]
+pyo3 = { version = "0.25", optional = true, features = ["extension-module"] }
+rust_decimal = { version = "1", features = ["serde"] }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+sha2 = "0.10"
+
+[profile.release]
+opt-level = 3
+
+# CI build profile: fast to build, still checks
+# overflow; dependencies optimised once and kept in the warm target dir.
+[profile.ci]
+inherits = "dev"
+# The crate is linked into ~120 test binaries; CI time goes into building those, not running
+# them (about 10 s for all tests). No optimisation and no debug info keeps each build cheap.
+opt-level = 0
+debug = false
+debug-assertions = false
+overflow-checks = true
+incremental = false
+
+[profile.ci.package."*"]
+opt-level = 2
+debug = false

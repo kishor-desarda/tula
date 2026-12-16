@@ -1,0 +1,35 @@
+# tula
+
+> tula is a business kernel: an embeddable, headless engine for business operations (finance, procurement, inventory, manufacturing, sales, projects, assets, people, treasury), written in Rust (crate `ledger-kernel`). It is a pure function `post(config, state, request) -> Posting | Rejection` that returns a balanced, numbered, SHA-256 hashed double-entry document or a rejection with a reason. No I/O, no clock, no randomness: deterministic and replayable. Apache-2.0.
+
+Use it as a library, or as a reference guide whose tests specify how each business process must post, when you need correct accounting logic inside an ERP, fintech product, inventory or manufacturing system, or as a safe accounting tool for AI agents: the engine refuses any request that would break an invariant (unbalanced entry, closed period, negative stock, blocked partner) and explains why.
+
+## Core API
+- `ledger_kernel::post(&Config, &State, &Request) -> Result<Posting, Rejection>`: the posting engine (also `post_with`, `post_localized`, `post_localized_with`).
+- `State::apply(Posting)`: the only way state changes.
+- `Kernel::new(config)` and `Kernel::execute(&Request) -> Result<Document, Rejection>`: convenience wrapper.
+- `check::audit(&Config, &State)`: independent re-verification of every invariant.
+- `assurance::{replay, close, quantity}`: replay proofs, period-close certificates with Merkle inclusion proofs, quantity proofs.
+- `locale::Localization`: hook for country compliance packs (`compliance/india`, `compliance/us`).
+- Python bindings (feature `python`): `prepare`, `apply_prepared`, `discard_prepared`, `replay`, `audit`.
+
+## Functional areas
+- General ledger: double entry in document, local and group currency; accruals, recurring entries, parked documents, period control, FX valuation, carry-forward, encumbrance, ledger dimensions and balance splitting, validation and substitution rules.
+- Payables and receivables: open-item clearing, payment terms and installments, payment run, bank statements, cheques, cash journal, bills of exchange, down payments, dunning, interest, credit check, disputes, deductions.
+- Tax: tax codes and calculation, jurisdictions, GST (India), TDS/TCS withholding, income and deferred tax.
+- Inventory: moving average, standard, FIFO, LIFO, periodic weighted average, specific identification; purchasing, goods receipt, three-way invoice match, GR/IR, transfers, special stocks, subcontracting, physical inventory.
+- Sales and revenue: pricing, orders, deliveries, billing, IFRS 15 / Ind AS 115 revenue contracts, warranty and service.
+- Controlling and production: cost objects, internal orders, WBS, production orders, variances, MRP, projects, maintenance, quality.
+- Assets and leases: fixed assets and depreciation, IFRS 16 / Ind AS 116 leases, investment property, held-for-sale.
+- People: payroll posting, employee benefits, expenses, grants (IAS 20).
+- Treasury and group: loans at amortised cost, deposits, FX hedges, inter-company, in-house cash, consolidation, foreign trade and customs.
+- Controls and compliance: roles, release strategies, separation of duties, audit trail, Indian statutory reports.
+
+## Docs
+- [README](README.md): overview, use cases, quick start, full functional coverage.
+- [Demo](examples/demo.rs): end-to-end walk-through of receipts, issues, invoices and rejections.
+- [Sample company](src/sample.rs): a ready configuration used by tests and examples.
+- [Data model](src/model.rs): configuration, the 42 request kinds, documents and rejections.
+
+## Notes
+- Independent personal project, not affiliated with or derived from any ERP vendor's products. Not accounting, tax or legal advice. See the Disclaimer section of the README.
