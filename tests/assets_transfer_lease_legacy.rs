@@ -63,8 +63,8 @@ fn assets_intercompany_transfer_gross_and_net() {
     assert_eq!(lines(&sp.document), want(&[("277600", "1171500"), ("141400", "28500"), ("140710", "-1200000")]));
     assert_eq!(sp.document.lines.iter().find(|l| l.account == "277600").and_then(|l| l.partner.clone()).as_deref(), Some("PM02"));
     assert_eq!(lines(&rp.document), want(&[("140710", "1200000"), ("141400", "-28500"), ("277600", "-1171500")]));
-    k.state.apply(sp);
-    r.state.apply(rp);
+    k.state.apply(sp).unwrap_or_else(|e| panic!("apply: {e:?}"));
+    r.state.apply(rp).unwrap_or_else(|e| panic!("apply: {e:?}"));
     audit(&k);
     audit(&r);
     let rv = reg(&r, "R1", "01");
@@ -167,9 +167,9 @@ fn issue_171_intercompany_transfer_under_controls() {
     assert!(sp.document.controls.as_ref().is_some_and(|c| c.trail));
     let x = sp.document.gl().cloned().unwrap_or_default();
     assert_eq!((x.entered_by.as_deref(), x.entered_at.as_deref()), (Some("FA1"), Some("2026-10-31T10:00:00+05:30")));
-    k.state.apply(sp);
+    k.state.apply(sp).unwrap_or_else(|e| panic!("apply: {e:?}"));
     audit(&k);
     let mut r = r;
-    r.state.apply(rp);
+    r.state.apply(rp).unwrap_or_else(|e| panic!("apply: {e:?}"));
     audit(&r);
 }

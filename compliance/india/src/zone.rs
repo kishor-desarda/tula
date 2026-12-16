@@ -67,7 +67,7 @@ pub(crate) fn check(cfg: &Config, st: &State, req: &Request) -> Result<(), Rejec
     // Preview the bill (the kernel is pure) and count its duty foregone with the earlier ones.
     let preview = ledger_kernel::post(cfg, st, req)?;
     let mut after = st.clone();
-    after.apply(preview);
+    after.apply(preview)?;
     let total = ledger_kernel::trade::report::licence_status(cfg, &after, &lic, b.be_date)?.duty_saved;
     if total > bond {
         return Err(refuse(crate::ID, format!("bill of entry {}: duty foregone {total} would exceed the unit's bond of {bond}", b.number)));

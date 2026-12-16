@@ -323,7 +323,7 @@ pub fn audit_from(src: Sources, log: &[LogEntry], st: &State) -> Result<(), Mism
             .ok_or_else(|| Mismatch::Missing { document: entry.document.clone() })?;
         let p = replay(&versions, &rebuilt, entry, stored)?;
         seen.insert(entry.document.clone());
-        rebuilt.apply(p);
+        rebuilt.apply_trusted(p.document);
     }
     if let Some(n) = st.documents.keys().chain(st.dims.ledger_docs.keys()).find(|n| !seen.contains(*n)) {
         return Err(Mismatch::Unlogged { document: n.clone() });

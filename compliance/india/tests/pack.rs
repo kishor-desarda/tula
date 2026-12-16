@@ -82,7 +82,7 @@ fn intra_state_sale_through_the_pack_is_split_and_stamped() {
     assert_eq!(on(&doc, "860500"), dec("-100000"));
     assert_eq!(on(&doc, "180300"), dec("118000"));
     assert_eq!(doc.localization, Some(PackStamp { id: s(ID), version: s(VERSION) }));
-    k.state.apply(p);
+    k.state.apply(p).unwrap_or_else(|e| panic!("apply: {e:?}"));
     check::audit(&k.config, &k.state).unwrap_or_else(|e| panic!("{e}"));
     // The read API lists the two tax items of November (period 8).
     let items: Vec<_> = read::tax_items(&k.state, 2026, 8).map(|(_, t)| (t.key.clone(), t.tax_local.abs())).collect();

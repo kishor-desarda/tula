@@ -177,12 +177,34 @@ impl State {
         self.stock.get(&(material.to_string(), plant.to_string())).cloned().unwrap_or_default()
     }
 
-    pub fn apply(&mut self, p: Posting) {
-        self.apply_document(p.document);
+    /// Apply a posting returned by `post`. Refused, with the state unchanged, if the document was
+    /// already applied or was altered after posting (its hash no longer matches its content).
+    pub fn apply(&mut self, p: Posting) -> Result<(), Rejection> {
+        self.apply_document(p.document)
     }
 
     /// Apply a stored document (also used to rebuild state from the database, in order).
-    pub fn apply_document(&mut self, d: Document) {
+    /// Refused, with the state unchanged, if a document with the same number was already applied
+    /// or the document's hash does not match its content.
+    pub fn apply_document(&mut self, d: Document) -> Result<(), Rejection> {
+        if self.has_document(&d.number) {
+            return Err(Rejection::AlreadyApplied(d.number));
+        }
+        if !d.verify() {
+            return Err(Rejection::DocumentAltered(d.number));
+        }
+        self.apply_trusted(d);
+        Ok(())
+    }
+
+    /// Whether a document with this number is part of the state (main or other ledgers).
+    pub fn has_document(&self, number: &str) -> bool {
+        self.documents.contains_key(number) || self.dims.ledger_docs.contains_key(number)
+    }
+
+    /// Apply a document the kernel itself derived or already checked, without the duplicate and
+    /// hash checks of `apply_document` (views and rebuilt copies of the kernel's own state).
+    pub(crate) fn apply_trusted(&mut self, d: Document) {
         // A document of other ledgers only is numbered but kept outside the main ledger.
         if !crate::dims::in_leading(&d) {
             if let Some(k) = d.counter_key() {
@@ -364,7 +386,7 @@ impl Kernel {
     pub fn execute_with(&mut self, req: &Request, ctx: &crate::periods::Context) -> Result<Document, Rejection> {
         let p = crate::engine::post_with(&self.config, &self.state, req, ctx)?;
         let d = p.document.clone();
-        self.state.apply(p);
+        self.state.apply(p)?;
         Ok(d)
     }
 }

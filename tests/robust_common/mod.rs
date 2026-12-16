@@ -530,7 +530,7 @@ pub fn state_from_json(st: &State) -> Result<State, String> {
     let back: Vec<Document> = serde_json::from_str(&text).map_err(|e| format!("documents do not read back: {e}"))?;
     let mut rebuilt = State::default();
     for d in back {
-        rebuilt.apply_document(d);
+        rebuilt.apply_document(d).unwrap_or_else(|e| panic!("apply: {e:?}"));
     }
     Ok(rebuilt)
 }
@@ -611,7 +611,7 @@ pub fn state_round_trip(st: &State) {
     let back: Vec<Document> = serde_json::from_str(&text).unwrap_or_else(|e| panic!("documents do not read back: {e}"));
     let mut rebuilt = State::default();
     for d in back {
-        rebuilt.apply_document(d);
+        rebuilt.apply_document(d).unwrap_or_else(|e| panic!("apply: {e:?}"));
     }
     assert!(rebuilt == *st, "state rebuilt from the stored documents differs from the live state");
 }
@@ -971,7 +971,7 @@ pub fn fuzz_steps(cfg: &Config, steps: &[Step], seed: u64, per_step: usize, out:
                     Ok(p) => {
                         let mut state = st.state.clone();
                         let d = p.document.clone();
-                        state.apply(p);
+                        state.apply(p).unwrap_or_else(|e| panic!("apply: {e:?}"));
                         check::document(&d)?;
                         check::audit(cfg, &state)?;
                         Ok(true)

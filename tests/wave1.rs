@@ -242,7 +242,7 @@ fn shared_continuous_exhausted_and_warning() {
     // 1 of 2 used = 50% left: warn.
     let p = post(&k.config, &k.state, &simple("JE", DEC5)).expect("1");
     assert!(p.messages.iter().any(|m| m.rule == "N6"));
-    k.state.apply(p);
+    k.state.apply(p).unwrap_or_else(|e| panic!("apply: {e:?}"));
     k.execute(&simple("JE", DEC5)).expect("2");
     assert_eq!(k.execute(&simple("JE", DEC5)).err(), Some(Rejection::RangeExhausted { doc_type: s("JE") }));
 }
@@ -261,7 +261,7 @@ fn issue_203_fill_warning_percentage_is_share_remaining() {
         let n6 = p.messages.iter().find(|m| m.rule == "N6").map(|m| m.text.clone());
         let want = (n >= 18).then(|| s("only 10% of number range JE left"));
         assert_eq!(n6, want, "number {n}");
-        k.state.apply(p);
+        k.state.apply(p).unwrap_or_else(|e| panic!("apply: {e:?}"));
     }
 }
 

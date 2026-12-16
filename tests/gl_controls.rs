@@ -77,7 +77,7 @@ fn gl_188_hash_chain() {
     let rebuild = |docs: &[&Document]| {
         let mut st = State::default();
         for d in docs {
-            st.apply_document((*d).clone());
+            st.apply_document((*d).clone()).unwrap_or_else(|e| panic!("apply: {e:?}"));
         }
         st
     };

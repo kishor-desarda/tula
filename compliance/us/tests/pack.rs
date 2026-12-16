@@ -130,10 +130,10 @@ fn sales_tax_by_jurisdiction_level() {
     assert_eq!(on(&doc, "180300"), dec("1077.50"));
     assert_eq!(doc.attrs.get(SHIP_TO).map(String::as_str), Some("J1"));
     assert_eq!(doc.localization, Some(PackStamp { id: s(ID), version: s(VERSION) }));
-    k.state.apply(p);
+    k.state.apply(p).unwrap_or_else(|e| panic!("apply: {e:?}"));
     // 200 in J2 (ship-to on the line): state 12.50, county 2.50.
     let p = post_localized(&k.config, &k.state, &sale("215", "200", "J2", Some("J2")), &Us).unwrap_or_else(|e| panic!("{e:?}"));
-    k.state.apply(p);
+    k.state.apply(p).unwrap_or_else(|e| panic!("apply: {e:?}"));
     check::audit(&k.config, &k.state).unwrap_or_else(|e| panic!("{e}"));
     // November is period 8 of fiscal year 2026 (April start).
     let by = read::tax_items_by_jurisdiction(&k.config, &k.state, 2026, 8);

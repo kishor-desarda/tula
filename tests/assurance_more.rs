@@ -58,7 +58,7 @@ fn asr_012_pack_posting_replays_through_the_pack() {
     assert_eq!(doc.localization.as_ref().map(|x| x.version.as_str()), Some("2026.1"));
     assert_eq!(doc.attrs.get("zz.reference").map(String::as_str), Some("R-1"));
     assert_eq!(doc.lines.iter().map(|l| (l.account.as_str(), l.local)).collect::<Vec<_>>(), vec![("600500", dec("100")), ("111400", dec("-100"))]);
-    st.apply(p);
+    st.apply(p).unwrap_or_else(|e| panic!("apply: {e:?}"));
     let entry = LogEntry::localized(&doc.number, expense(), &pack);
     assert_eq!(entry.localization.as_ref().map(|x| x.id.as_str()), Some("zz"));
     let cfgs = [cfg];

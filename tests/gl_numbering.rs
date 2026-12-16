@@ -44,12 +44,12 @@ fn gl_105_buffered_range_keeps_reported_gaps() {
     // a gap the audit reports.
     let mut replay = State::default();
     for n in &k.state.order {
-        replay.apply_document(k.state.documents[n].clone());
+        replay.apply_document(k.state.documents[n].clone()).unwrap_or_else(|e| panic!("apply: {e:?}"));
     }
     assert_eq!(replay, k.state);
     let mut missing = State::default();
     for n in k.state.order.iter().filter(|n| *n != &second.number) {
-        missing.apply_document(k.state.documents[n].clone());
+        missing.apply_document(k.state.documents[n].clone()).unwrap_or_else(|e| panic!("apply: {e:?}"));
     }
     let res = check::audit(&k.config, &missing);
     assert!(res.as_ref().is_err_and(|e| e.starts_with("numbering gap")), "{res:?}");

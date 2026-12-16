@@ -7,8 +7,10 @@ use crate::state::State;
 use rust_decimal::{Decimal, RoundingStrategy};
 use std::collections::BTreeSet;
 
-/// A successful posting, ready for `State::apply`.
+/// A successful posting, ready for `State::apply`. Only the engine creates postings; the
+/// document carries a hash of its content, so `State::apply` refuses one changed afterwards.
 #[derive(Clone, Debug, PartialEq, Eq)]
+#[non_exhaustive]
 pub struct Posting {
     pub document: Document,
     pub series_key: (String, i32),

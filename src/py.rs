@@ -46,8 +46,7 @@ impl Engine {
     /// Call only after the document is safely stored.
     fn apply_prepared(&mut self) -> PyResult<()> {
         let p = self.prepared.take().ok_or_else(|| bad("nothing prepared"))?;
-        self.state.apply(p);
-        Ok(())
+        self.state.apply(p).map_err(|e| Rejected::new_err(e.to_string()))
     }
 
     /// Warnings and information messages from the company rules for the prepared posting.
@@ -66,14 +65,7 @@ impl Engine {
             return Err(bad("cannot replay while a posting is prepared"));
         }
         let d: Document = serde_json::from_str(document_json).map_err(bad)?;
-        if !d.verify() {
-            return Err(bad(format!("document {} does not match its hash", d.number)));
-        }
-        if self.state.documents.contains_key(&d.number) {
-            return Err(bad(format!("document {} was already applied", d.number)));
-        }
-        self.state.apply_document(d);
-        Ok(())
+        self.state.apply_document(d).map_err(|e| Rejected::new_err(e.to_string()))
     }
 
     fn audit(&self) -> PyResult<()> {
