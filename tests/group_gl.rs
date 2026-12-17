@@ -399,7 +399,7 @@ fn group_audit_finds_a_missing_part() {
     if let Some(k) = broken.companies.get_mut("PM02") {
         k.state = State::default();
         for n in g.companies["PM02"].state.order.iter().filter(|n| **n != b) {
-            k.state.apply_document(g.companies["PM02"].state.documents[n].clone());
+            k.state.apply_document(g.companies["PM02"].state.documents[n].clone()).unwrap_or_else(|e| panic!("apply: {e:?}"));
         }
     }
     assert!(audit::audit(&broken).is_err());

@@ -50,6 +50,16 @@ pub fn audit(cfg: &Config, st: &State) -> Result<(), String> {
     let mut derived: BTreeMap<String, Balance> = BTreeMap::new();
     let mut turnover: BTreeMap<String, Turnover> = BTreeMap::new();
     let mut per_series: BTreeMap<(String, i32), u64> = BTreeMap::new();
+    // Each document is applied once: a number twice in the posting order would count it twice.
+    let mut seen: BTreeSet<&str> = BTreeSet::new();
+    for n in &st.order {
+        if !seen.insert(n.as_str()) {
+            return Err(format!("document {n} applied more than once"));
+        }
+    }
+    if seen.len() != st.documents.len() {
+        return Err(format!("{} documents stored but {} in the posting order", st.documents.len(), seen.len()));
+    }
     for n in &st.order {
         let d = st.documents.get(n).ok_or_else(|| format!("document {n} missing"))?;
         document(d)?;

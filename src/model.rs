@@ -2084,6 +2084,11 @@ pub enum Rejection {
     NumberRequired,
     NumberNotAllowed,
     NumberTaken(String),
+    /// A document with this number is already part of the state; applying it again would
+    /// count it twice.
+    AlreadyApplied(String),
+    /// The document's hash does not match its content: it was changed after posting.
+    DocumentAltered(String),
     ExternalReversalType(String),
     RateDeviation {
         typed: Decimal,

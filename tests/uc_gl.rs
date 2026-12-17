@@ -112,7 +112,7 @@ fn ok(k: &mut Kernel, r: &Request) -> Document {
 fn ok_msgs(k: &mut Kernel, r: &Request, ctx: &Context) -> (Document, Vec<Message>) {
     let p = post_with(&k.config, &k.state, r, ctx).unwrap_or_else(|e| panic!("{e:?}"));
     let out = (p.document.clone(), p.messages.clone());
-    k.state.apply(p);
+    k.state.apply(p).unwrap_or_else(|e| panic!("apply: {e:?}"));
     check::audit(&k.config, &k.state).unwrap_or_else(|e| panic!("{e}"));
     out
 }
@@ -1053,7 +1053,7 @@ fn pe_17_same_key_date_valued_once() {
 
     let mut restored = State::default();
     for document in [invoice, first, reversed, rerun.clone()] {
-        restored.apply_document(document);
+        restored.apply_document(document).unwrap_or_else(|e| panic!("apply: {e:?}"));
     }
     assert_eq!(restored, k.state);
     check::audit(&k.config, &restored).expect("restored valuation index must audit");
@@ -1080,7 +1080,7 @@ fn pe_17_reversing_legacy_duplicate_preserves_the_active_run() {
     let mut legacy = k.state.clone();
     legacy.fx_runs = stale_index;
     let duplicate = post(&k.config, &legacy, &request).expect("simulate a duplicate from the old index").document;
-    k.state.apply_document(duplicate.clone());
+    k.state.apply_document(duplicate.clone()).unwrap_or_else(|e| panic!("apply: {e:?}"));
     ok(&mut k, &rev(JAN1, &duplicate.number, "02"));
     assert_eq!(refuse(&mut k, &request), Rejection::AlreadyValued(active.number.clone()));
     ok(&mut k, &rev(JAN1, &active.number, "02"));
@@ -1182,7 +1182,7 @@ fn gl_140_key_date_after_payment_reversal_and_reclearing() {
 
     let mut replay = State::default();
     for n in &k.state.order {
-        replay.apply_document(k.state.documents[n].clone());
+        replay.apply_document(k.state.documents[n].clone()).unwrap_or_else(|e| panic!("apply: {e:?}"));
     }
     assert_eq!(replay, k.state);
     replay.clearing_history.remove(&inv);
@@ -1987,7 +1987,7 @@ fn ct_27_restore_replay_determinism() {
     let stored: Vec<String> = k.state.order.iter().map(|n| serde_json::to_string(&k.state.documents[n]).unwrap_or_else(|e| panic!("{e}"))).collect();
     let mut st = State::default();
     for t in &stored {
-        st.apply_document(serde_json::from_str(t).unwrap_or_else(|e| panic!("{e}")));
+        st.apply_document(serde_json::from_str(t).unwrap_or_else(|e| panic!("{e}"))).unwrap_or_else(|e| panic!("apply: {e:?}"));
     }
     assert_eq!(st, k.state);
     check::audit(&k.config, &st).unwrap_or_else(|e| panic!("{e}"));
@@ -2004,8 +2004,8 @@ fn ct_28_lost_document_in_series_detected() {
     let mut k = kernel();
     let docs = [ok(&mut k, &simple(DEC5)), ok(&mut k, &simple(DEC5)), ok(&mut k, &simple(DEC5))];
     let mut st = State::default();
-    st.apply_document(docs[0].clone());
-    st.apply_document(docs[2].clone());
+    st.apply_document(docs[0].clone()).unwrap_or_else(|e| panic!("apply: {e:?}"));
+    st.apply_document(docs[2].clone()).unwrap_or_else(|e| panic!("apply: {e:?}"));
     // Numbers 102600000001 and 102600000003 with counter 2: 102600000002 is missing.
     let res = check::audit(&k.config, &st);
     assert!(res.as_ref().is_err_and(|e| e.starts_with("numbering gap")), "{res:?}");

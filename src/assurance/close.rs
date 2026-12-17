@@ -245,7 +245,7 @@ fn build(cfg: Option<&Config>, company: &str, docs: &[&Document], at: (i32, u32)
     // Subledgers at period end.
     let mut at_end = State::default();
     for d in &upto {
-        at_end.apply_document((*d).clone());
+        at_end.apply_trusted((*d).clone());
     }
     let mut controls = open_item_controls(&at_end, &upto, docs, at);
     let mut sub_failures = Vec::new();

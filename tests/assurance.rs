@@ -64,7 +64,7 @@ fn documents(st: &State) -> Vec<Document> {
 fn rebuild(docs: Vec<Document>) -> State {
     let mut s = State::default();
     for d in docs {
-        s.apply_document(d);
+        s.apply_document(d).unwrap_or_else(|e| panic!("apply: {e:?}"));
     }
     s
 }

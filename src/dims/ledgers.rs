@@ -135,7 +135,7 @@ pub fn view(cfg: &Config, st: &State, ledger: &str) -> State {
     for d in docs_of(cfg, st, ledger) {
         let mut c = d.clone();
         c.dims = None;
-        v.apply_document(c);
+        v.apply_trusted(c);
     }
     v
 }

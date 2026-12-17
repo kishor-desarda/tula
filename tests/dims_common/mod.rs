@@ -67,7 +67,7 @@ pub fn ok(k: &mut Kernel, r: &Request) -> Document {
 pub fn ok_msgs(k: &mut Kernel, r: &Request) -> (Document, Vec<ledger_kernel::rules::Message>) {
     let p = post(&k.config, &k.state, r).unwrap_or_else(|e| panic!("{e:?}"));
     let out = (p.document.clone(), p.messages.clone());
-    k.state.apply(p);
+    k.state.apply(p).unwrap_or_else(|e| panic!("apply: {e:?}"));
     check::audit(&k.config, &k.state).unwrap_or_else(|e| panic!("{e}"));
     out
 }

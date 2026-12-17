@@ -200,7 +200,7 @@ pub fn ok_msgs(k: &mut Kernel, r: &Request) -> (Document, Vec<String>) {
     let p = engine::post(&k.config, &k.state, r).unwrap_or_else(|e| panic!("{e:?}"));
     let rules = p.messages.iter().map(|m| m.rule.clone()).collect();
     let doc = p.document.clone();
-    k.state.apply(p);
+    k.state.apply(p).unwrap_or_else(|e| panic!("apply: {e:?}"));
     check::audit(&k.config, &k.state).unwrap_or_else(|e| panic!("{e}"));
     (doc, rules)
 }

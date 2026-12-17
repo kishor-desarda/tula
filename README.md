@@ -67,7 +67,7 @@ language and use tula's tests as the specification your system has to match.
 | Property | What it means for you |
 |---|---|
 | **Deterministic** | No I/O, no clock, no randomness. The same input always gives the same document, so every posting can be replayed and audited. |
-| **Safe by construction** | `post` takes the state by shared reference, so a rejected request *cannot* change anything (the Rust compiler guarantees it). `State::apply` is the only way to change state, and it only accepts a successful posting. |
+| **Safe by construction** | `post` takes the state by shared reference, so a rejected request *cannot* change anything (the Rust compiler guarantees it). Only the engine can create a posting, and `State::apply` refuses a document that was already applied or changed after posting (its hash no longer matches). |
 | **Self-auditing** | `check::audit` re-derives every invariant from the documents alone; `assurance` adds replay proofs, close certificates and Merkle inclusion proofs. |
 | **Rules as data** | Chart of accounts, account derivation, tax codes, payment terms, validations and substitutions are configuration (JSON), not code. |
 | **Storage-agnostic** | Keep the state in memory, PostgreSQL, TigerBeetle or an event log. The engine doesn't care. |
@@ -156,6 +156,23 @@ ledger_kernel::check::audit(&k.config, &k.state)?;   // re-verify every invarian
 
 Lower-level entry points: `post`, `post_with` (explicit period context), `post_localized`
 (with a compliance pack), then `State::apply` to commit the result.
+
+### What your application is responsible for
+
+tula keeps the books correct; your application keeps them safe and available.
+
+- **One writer per company.** `post` checks a request against the current state, so two
+  postings computed in parallel from the same state can both pass and then conflict (for example
+  over the next document number). Serialize postings per company: a lock, a queue or a single
+  writer process.
+- **Store before you apply.** Save the document returned by `post` in your database, then call
+  `State::apply`. If storing fails, nothing was applied and the posting can simply be retried.
+- **Recover by replay.** To rebuild the state after a restart, start from `State::default()` and
+  call `State::apply_document` for every stored document, in posting order. It refuses a
+  document stored twice or altered in storage, and `check::audit` verifies the result.
+- **Do not edit the state directly.** `State`'s fields are public so you can read and store them,
+  but changing them bypasses every rule. Change the books only through `post` and `apply`; the
+  auditor reports anything else.
 
 ### Using it from Python
 

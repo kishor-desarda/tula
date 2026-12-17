@@ -169,7 +169,7 @@ impl Group {
         self.replay_log.extend(second.log);
         for (c, d) in &docs {
             if let Some(k) = self.companies.get_mut(c) {
-                k.state.apply_document(d.clone());
+                k.state.apply_document(d.clone()).map_err(|e| GroupRejection::Part { company: c.clone(), rejection: e })?;
             }
         }
         let date = docs.first().map_or(Date::new(1, 1, 1), |(_, d)| d.date);
@@ -288,7 +288,7 @@ impl<'g> Tx<'g> {
             }
             link_part(&g.config, &k.config, link, &mut d).map_err(part_err)?;
         }
-        st.apply_document(d.clone());
+        st.apply_document(d.clone()).map_err(part_err)?;
         self.docs.push((company.to_string(), d.clone()));
         Ok(d)
     }

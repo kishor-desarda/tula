@@ -100,7 +100,7 @@ fn derived_attributes_are_stored_read_back_and_audited() {
     assert_eq!(doc.localization, Some(locale::PackStamp { id: s("zz"), version: s("2026.1") }));
     // Amounts are untouched: Dr 600500 100, Cr 111400 100.
     assert_eq!((doc.lines[0].local, doc.lines[1].local), (dec("100.00"), dec("-100.00")));
-    k.state.apply(p);
+    k.state.apply(p).unwrap_or_else(|e| panic!("apply: {e:?}"));
     check::audit(&k.config, &k.state).unwrap_or_else(|e| panic!("{e}"));
     // Read back from storage: the same document, and its hash still holds.
     let text = serde_json::to_string(&doc).unwrap_or_else(|e| panic!("{e}"));

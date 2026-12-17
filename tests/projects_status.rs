@@ -72,7 +72,7 @@ fn projects_023_024_teco_and_close_purchase_order_warns() {
     let p = engine::post(&k.config, &k.state, &po).unwrap_or_else(|e| panic!("{e:?}"));
     let msgs: Vec<String> = p.messages.iter().map(|m| format!("{} {}", m.rule, m.text)).collect();
     assert_eq!(msgs, vec![s("PROJ-023 PM7.2 is technically complete: purchase order posted")]);
-    k.state.apply(p);
+    k.state.apply(p).unwrap_or_else(|e| panic!("apply: {e:?}"));
     check::audit(&k.config, &k.state).unwrap_or_else(|e| panic!("{e}"));
     assert_eq!(ledger_kernel::projects::commit::commitment_of(&k.config, &k.state, "PM7.2", None), dec("12000"));
     // A project that refuses orders on technical completion refuses it.

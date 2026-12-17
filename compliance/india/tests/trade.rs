@@ -34,7 +34,7 @@ fn kernel_c9() -> Kernel {
 fn pk(k: &mut Kernel, r: &Request) -> Result<Document, Rejection> {
     let p = post_localized(&k.config, &k.state, r, &India)?;
     let doc = p.document.clone();
-    k.state.apply(p);
+    k.state.apply(p).unwrap_or_else(|e| panic!("apply: {e:?}"));
     check::audit(&k.config, &k.state).unwrap_or_else(|e| panic!("{e}"));
     Ok(doc)
 }

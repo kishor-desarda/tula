@@ -404,7 +404,7 @@ impl Year {
             Some(h) => {
                 let p = engine::post_localized(&self.k.config, &self.k.state, req, h.as_ref())?;
                 let d = p.document.clone();
-                self.k.state.apply(p);
+                self.k.state.apply(p).unwrap_or_else(|e| panic!("apply: {e:?}"));
                 Ok(d)
             }
             None => self.k.execute(req),
