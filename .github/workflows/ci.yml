@@ -43,7 +43,7 @@ jobs:
       - name: Clippy
         run: cargo clippy --workspace --all-targets --offline -- -D warnings
       - name: Bot script tests
-        run: node --test .github/scripts/test/
+        run: node --test .github/scripts/test/scripts.test.js
 
   test:
     name: Tests

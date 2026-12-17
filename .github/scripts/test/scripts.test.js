@@ -1,4 +1,4 @@
-// Unit tests for the bot scripts: node --test .github/scripts/test/
+// Unit tests for the bot scripts: node --test .github/scripts/test/scripts.test.js
 const test = require('node:test');
 const assert = require('node:assert');
 const triage = require('../triage.js');
