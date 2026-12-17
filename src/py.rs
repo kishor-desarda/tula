@@ -65,15 +65,21 @@ impl Engine {
             return Err(bad("cannot replay while a posting is prepared"));
         }
         let d: Document = serde_json::from_str(document_json).map_err(bad)?;
-        self.state.apply_document(d).map_err(|e| Rejected::new_err(e.to_string()))
+        self.state.apply_document_for(&self.config, d).map_err(|e| Rejected::new_err(e.to_string()))
     }
 
     fn audit(&self) -> PyResult<()> {
         check::audit(&self.config, &self.state).map_err(bad)
     }
 
+    /// Number of documents in the main ledger.
     fn document_count(&self) -> usize {
         self.state.order.len()
+    }
+
+    /// Number of documents including those posted only to a parallel ledger.
+    fn total_document_count(&self) -> usize {
+        self.state.documents.len() + self.state.dims.ledger_docs.len()
     }
 
     /// A random request (mix of good and bad) for load tests.

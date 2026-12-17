@@ -2089,6 +2089,11 @@ pub enum Rejection {
     AlreadyApplied(String),
     /// The document's hash does not match its content: it was changed after posting.
     DocumentAltered(String),
+    /// A stored document belongs to a different company than the one being restored.
+    WrongCompany {
+        expected: String,
+        actual: String,
+    },
     ExternalReversalType(String),
     RateDeviation {
         typed: Decimal,

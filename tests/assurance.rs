@@ -302,6 +302,47 @@ fn asr_005_close_certificate_of_a_closed_period() {
     assert_eq!(close::verify_with_config(&cert, &cfg, &docs), Ok(()));
 }
 
+#[test]
+fn close_and_audit_require_the_same_company() {
+    let k = period_ledger();
+    let cfg = closed_cfg(&k.config);
+    let cert = close::certificate(&cfg, &k.state, 2026, 8).expect("certificate");
+    let mut docs = documents(&k.state);
+    let mut other = cfg.clone();
+    other.company.push_str("-OTHER");
+    assert!(check::audit(&other, &k.state).is_err());
+    assert!(close::certificate(&other, &k.state, 2026, 8).is_err());
+    assert!(close::verify_with_config(&cert, &other, &docs).is_err());
+
+    // Relabelling and rehashing the certificate cannot change which company posted the journal.
+    let mut relabelled = cert.clone();
+    relabelled.company.clone_from(&other.company);
+    relabelled.hash = relabelled.compute_hash().expect("hash");
+    assert!(close::verify(&relabelled, &docs).is_err());
+    assert!(close::verify_with_config(&relabelled, &other, &docs).is_err());
+
+    // Even the period 9 journal outside the period 8 totals must belong to the same company.
+    docs.last_mut().expect("December journal").company = other.company;
+    assert!(close::verify(&cert, &docs).is_err());
+    assert!(close::verify_with_config(&cert, &cfg, &docs).is_err());
+}
+
+#[test]
+fn close_requires_every_stored_document_exactly_once() {
+    let mut k = period_ledger();
+    let cfg = closed_cfg(&k.config);
+    let last = k.state.order.pop().expect("December journal");
+    assert!(close::certificate(&cfg, &k.state, 2026, 8).is_err());
+    k.state.order.push("missing".into());
+    assert!(close::certificate(&cfg, &k.state, 2026, 8).is_err());
+    let first = k.state.order.first().expect("first journal").clone();
+    *k.state.order.last_mut().expect("last slot") = first;
+    assert!(close::certificate(&cfg, &k.state, 2026, 8).is_err());
+    k.state.order.last_mut().expect("last slot").clone_from(&last);
+    k.state.documents.get_mut(&last).expect("journal").number.push_str("-MISMATCH");
+    assert!(close::certificate(&cfg, &k.state, 2026, 8).is_err());
+}
+
 /// ASR-008: a period still open in the configuration gets no clean certificate.
 #[test]
 fn asr_008_open_period_is_not_certified() {
