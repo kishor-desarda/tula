@@ -169,9 +169,16 @@ pub fn facts(cfg: &Config, st: &State, o: &ObjectRef) -> R<Facts> {
         }
         ObjectKind::PurchaseOrder => {
             let po = st.logistics.orders.get(id).ok_or_else(|| Rejection::UnknownId(id.clone()))?;
-            let v: Decimal = po.lines.iter().map(|l| l.quantity * l.price / l.price_unit()).sum();
+            // Match the receipt valuation even when the order and price units differ.
+            let dp = crate::engine::decimals(cfg, &po.currency)?;
+            let mut v = Decimal::ZERO;
+            for line in &po.lines {
+                let quantity = crate::logistics::ordered_base(cfg, line)?;
+                let amount = crate::logistics::line_value(cfg, line, quantity, dp)?;
+                v = v.checked_add(amount).ok_or(Rejection::Overflow)?;
+            }
             let local = match po.fixed_rate {
-                Some(r) => v * r,
+                Some(r) => crate::engine::mul(v, r)?,
                 None => crate::engine::translate(cfg, v, &po.currency, &cfg.local_currency, po.date)?,
             };
             let dp = crate::engine::decimals(cfg, &cfg.local_currency)?;
@@ -430,8 +437,30 @@ pub(crate) fn revoke(cfg: &Config, st: &State, step: &Step, ctx: &Context) -> R<
     Ok(event_draft(cfg, step.date, text, ControlsEvent::Revoked { object: o.clone(), level: last.level }))
 }
 
+/// A payment run groups items by currency. Derive that currency from the posted
+/// items and translate each payment at submission, before adding the amounts.
+fn proposal_value(cfg: &Config, st: &State, s: &Submit) -> R<Decimal> {
+    let mut total = Decimal::ZERO;
+    for payment in &s.payments {
+        let Some((first, rest)) = payment.items.split_first() else {
+            return Err(invalid(format!("payment proposal {} contains a payment without items", s.object.id)));
+        };
+        let (doc, line) = crate::terms::item_line(st, first)?;
+        let currency = doc.line_currency(line);
+        for item in rest {
+            let (other, line) = crate::terms::item_line(st, item)?;
+            if other.line_currency(line) != currency {
+                return Err(Rejection::ItemMismatch { item: item.clone(), reason: "other currency" });
+            }
+        }
+        crate::engine::check_scale(cfg, currency, payment.amount)?;
+        let local = crate::engine::translate(cfg, payment.amount.abs(), currency, &cfg.local_currency, s.date)?;
+        total = total.checked_add(local).ok_or(Rejection::Overflow)?;
+    }
+    Ok(total)
+}
+
 pub(crate) fn submit(cfg: &Config, st: &State, s: &Submit, ctx: &Context) -> R<Draft> {
-    let _ = st;
     let p = policy(cfg).ok_or_else(|| invalid("no control policy".into()))?;
     let o = &s.object;
     if !matches!(o.kind, ObjectKind::Requisition | ObjectKind::PaymentProposal) {
@@ -445,7 +474,7 @@ pub(crate) fn submit(cfg: &Config, st: &State, s: &Submit, ctx: &Context) -> R<D
         if s.payments.is_empty() {
             return Err(invalid(format!("payment proposal {} has no payments", o.id)));
         }
-        s.payments.iter().map(|x| x.amount.abs()).sum()
+        proposal_value(cfg, st, s)?
     } else {
         s.value
     };
@@ -579,11 +608,16 @@ pub(crate) fn check_request(cfg: &Config, p: &Controls, st: &State, req: &Reques
     Ok(())
 }
 
-/// The clearing a payment request carries (a payment or a cheque payment).
+/// The payment run uses a tax payment for electronic transfers with withholding.
+/// Additional charges and customer deductions are outside the proposal.
 fn payment_clearing(req: &Request) -> Option<&Clearing> {
     match req {
         Request::Clearing(c) => Some(c),
         Request::Cheque(crate::cheques::ChequeRequest::Pay { clearing, .. }) => Some(clearing),
+        Request::Tax(crate::tax::TaxRequest::Payment(p)) => {
+            let standard = p.withholding && p.charges.is_empty() && p.customer_wht.is_empty() && p.wht_base.is_none();
+            standard.then_some(&p.clearing)
+        }
         _ => None,
     }
 }
