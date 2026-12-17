@@ -90,3 +90,36 @@ fn issue_158_cheque_payment_deducts_payment_time_withholding() {
     assert_eq!(medium[0].amount, dec("10800"));
     assert!(!k.state.open.contains(&partner_item(&inv, "220900")));
 }
+
+#[test]
+fn edited_proposal_recomputes_withholding_for_the_remaining_invoice() {
+    use ledger_kernel::payments::ProposalEdit;
+    for block in [false, true] {
+        let mut k = kernel();
+        k.config.tax.withholding.types.insert(s("194J"), WhtType { at: WhtTime::Payment, ..wtype("194J", "10") });
+        k.config.tax.partners.get_mut("V-1").expect("vendor").wht = vec![pw("194J")];
+        let lines = [("220900", Some("V-1"), "-11800", None), ("607500", None, "10000", code_of("P2"))];
+        let first = ok(&mut k, &jr("PI", NOV10, "INR", &lines));
+        let second = ok(&mut k, &jr("PI", NOV10, "INR", &lines));
+        let run = PaymentRun { date: DEC10, next_date: DEC20, methods: vec![s("NEFT")], doc_type: s("PY"), accounts: vec![], user_group: None };
+        let p = payments::proposal(&k.config, &k.state, &run).expect("proposal");
+        assert_eq!(p.payments.len(), 1);
+        assert_eq!(p.payments[0].withholding, dec("2000"));
+        let removed = partner_item(&first, "220900");
+        let edit = if block { ProposalEdit::Block(removed.clone()) } else { ProposalEdit::RemoveItem(removed.clone()) };
+        let edited = payments::edit_proposal(&k.config, &k.state, &run, &p, &[edit], "treasurer").expect("edit");
+        for change in &edited.blocks {
+            ok(&mut k, change);
+        }
+        // One fee of 10,000 remains. Deduct 1,000 and transfer 11,800 - 1,000 = 10,800.
+        let x = &edited.proposal.payments[0];
+        assert_eq!((x.amount, x.withholding, x.paid()), (dec("11800"), dec("1000"), dec("10800")));
+        let requests = payments::payment_requests(&k.config, &run, &edited.proposal);
+        let pay = ok(&mut k, &requests[0]);
+        assert_eq!(on(&pay, "111400"), dec("-10800"));
+        let records = payments::posted_payment_medium(&k.config, &k.state, &run, &edited.proposal, &[pay]).expect("posted payment");
+        assert_eq!(records[0].amount, dec("10800"));
+        assert!(k.state.open.contains(&removed));
+        assert!(!k.state.open.contains(&partner_item(&second, "220900")));
+    }
+}

@@ -861,3 +861,16 @@ fn apar_022_net_method_vendor_discount() {
     let other: Decimal = n.lines.iter().filter(|l| l.role == LineRole::Discount && l.account != "169500").map(|l| l.local).sum();
     assert_eq!(other, dec("200"), "the customer's discount is not moved");
 }
+
+#[test]
+fn residual_payment_never_charges_a_difference_to_expense() {
+    let mut k = kernel();
+    let inv = invoice(&mut k, d(2026, 6, 1), "C-4", "118000");
+    let c = clearing(d(2026, 6, 20), "INR", "180300", "C-4", vec![it(&inv, 1)], Some(("111400", "112000")), ClearingMode::Residual);
+    let charge = ex(c.clone(), |x| x.differences = vec![(s("FR"), dec("4000"))]);
+    assert_eq!(refused(&mut k, &charge), Rejection::OutsideTolerance { difference: dec("4000"), limit: Decimal::ZERO });
+    // The customer still owes all 118,000 - 112,000 = 6,000.
+    let doc = ok(&mut k, &Request::Clearing(c));
+    assert_eq!(k.state.balance("180300").local, dec("6000"));
+    assert!(doc.lines.iter().all(|l| l.role != LineRole::PaymentDifference));
+}

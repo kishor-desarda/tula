@@ -9,7 +9,7 @@
 //! available amounts (APAR-124), can be edited with re-validation (APAR-116), and gives a
 //! format-neutral payment medium with advice notes (APAR-130).
 
-use crate::engine::{div, mul, round_to};
+use crate::clearing::cash_discount;
 use crate::model::*;
 use crate::state::State;
 use crate::terms;
@@ -221,6 +221,7 @@ struct Cand {
     it: ItemRef,
     doc: Decimal,
     disc: Decimal,
+    pct: Decimal,
     net: Date,
 }
 
@@ -229,14 +230,8 @@ fn amount_of(items: &[Cand]) -> Decimal {
     -items.iter().map(|c| c.doc - c.disc).sum::<Decimal>()
 }
 
-fn pcts(items: &[Cand]) -> R<Vec<(ItemRef, Decimal)>> {
-    items
-        .iter()
-        .map(|c| {
-            let p = if c.doc.is_zero() { Decimal::ZERO } else { div(mul(c.disc, Decimal::ONE_HUNDRED)?, c.doc)? };
-            Ok((c.it.clone(), p.round_dp(4)))
-        })
-        .collect()
+fn pcts(items: &[Cand]) -> Vec<(ItemRef, Decimal)> {
+    items.iter().map(|c| (c.it.clone(), c.pct)).collect()
 }
 
 /// One payment per item (partner flag), per due date or above an amount (method controls).
@@ -301,6 +296,21 @@ fn house_banks(cfg: &Config, m: &PaymentMethod, currency: &str) -> Vec<crate::ba
         .unwrap_or_else(|| vec![crate::banking::HouseBank { account: m.bank_account.clone(), value_days: 0, charges: None }])
 }
 
+// Recompute from the remaining invoices after every edit. Payment-time
+// withholding belongs to the items, not to the original batch.
+fn payment_withholding(cfg: &Config, st: &State, date: Date, items: &[(ItemRef, Decimal)]) -> R<Decimal> {
+    let mut total = Decimal::ZERO;
+    for (it, _) in items {
+        let (_, line) = terms::item_line(st, it)?;
+        let Some(partner) = line.partner.as_deref() else { continue };
+        if cfg.tax.partners.get(partner).is_some_and(|t| !t.wht.is_empty()) {
+            let amount = crate::withholding::at_payment_preview(cfg, st, partner, it, date)?;
+            total = total.checked_add(amount).ok_or(Rejection::Overflow)?;
+        }
+    }
+    Ok(total)
+}
+
 /// Payment proposal over the account kinds of `opt` (vendors by default). Pure.
 pub fn proposal_with(cfg: &Config, st: &State, run: &PaymentRun, opt: &RunOptions) -> R<Proposal> {
     let kinds = if opt.kinds.is_empty() { vec![AccountKind::Vendor] } else { opt.kinds.clone() };
@@ -331,14 +341,14 @@ pub fn proposal_with(cfg: &Config, st: &State, run: &PaymentRun, opt: &RunOption
             continue;
         }
         let dp = crate::engine::decimals(cfg, &d.currency)?;
-        let disc = round_to(div(mul(l.doc, pct)?, Decimal::ONE_HUNDRED)?, dp);
+        let disc = cash_discount(cfg, st, it, l, l.doc, pct, dp)?;
         // Branch items are paid by the head office; an alternative payee and each one-time
         // document get a payment of their own (APAR-127, APAR-128).
         let partner = l.partner.as_deref().map(|p| crate::partners::managing_partner(cfg, p));
         let payee = crate::partners::payee_for(cfg, st, it)?.filter(|p| Some(p) != l.partner.as_ref() && Some(p) != partner.as_ref());
         let one_time = crate::partners::one_time_of(st, it).map(|_| it.document.clone());
         let key = (l.account.clone(), partner, d.currency.clone(), l.payment_method.clone(), payee, one_time);
-        groups.entry(key).or_default().push(Cand { it: it.clone(), doc: l.doc, disc, net: dates.net });
+        groups.entry(key).or_default().push(Cand { it: it.clone(), doc: l.doc, disc, pct, net: dates.net });
     }
     // Netting (APAR-061): due customer items of a vendor's netting partner join the vendor's
     // payment, so the run pays the net amount and clears both sides.
@@ -363,9 +373,9 @@ pub fn proposal_with(cfg: &Config, st: &State, run: &PaymentRun, opt: &RunOption
                 let dates = terms::item_due(cfg, st, it)?;
                 let Some(pct) = due_in_run(cfg, &dates, run) else { continue };
                 let dp = crate::engine::decimals(cfg, &d.currency)?;
-                let disc = round_to(div(mul(l.doc, pct)?, Decimal::ONE_HUNDRED)?, dp);
+                let disc = cash_discount(cfg, st, it, l, l.doc, pct, dp)?;
                 taken.insert(it.clone());
-                extra.push(Cand { it: it.clone(), doc: l.doc, disc, net: dates.net });
+                extra.push(Cand { it: it.clone(), doc: l.doc, disc, pct, net: dates.net });
             }
             if let Some(g) = groups.get_mut(&key) {
                 g.extend(extra);
@@ -400,7 +410,7 @@ pub fn proposal_with(cfg: &Config, st: &State, run: &PaymentRun, opt: &RunOption
                 partner,
                 currency,
                 method: None,
-                items: pcts(&items)?,
+                items: pcts(&items),
                 amount,
                 discount,
                 bank: None,
@@ -483,22 +493,18 @@ pub fn proposal_with(cfg: &Config, st: &State, run: &PaymentRun, opt: &RunOption
             }
             // Withholding at payment shown in the proposal (TAX-162): vendors with payment-time
             // withholding types.
-            let mut withholding = Decimal::ZERO;
-            if !incoming && kind == AccountKind::Vendor {
-                for c in &chunk {
-                    let (_, l) = terms::item_line(st, &c.it)?;
-                    let Some(p) = l.partner.as_deref() else { continue };
-                    if cfg.tax.partners.get(p).is_some_and(|t| !t.wht.is_empty()) {
-                        withholding += crate::withholding::at_payment_preview(cfg, st, p, &c.it, run.date)?;
-                    }
-                }
-            }
+            let payment_items = pcts(&chunk);
+            let withholding = if !incoming && kind == AccountKind::Vendor {
+                payment_withholding(cfg, st, run.date, &payment_items)?
+            } else {
+                Decimal::ZERO
+            };
             out.payments.push(ProposedPayment {
                 account: account.clone(),
                 partner: partner.clone(),
                 currency: currency.clone(),
                 method: Some(m.code.clone()),
-                items: pcts(&chunk)?,
+                items: payment_items,
                 amount: amt,
                 discount: chunk.iter().map(|x| x.disc).sum(),
                 bank: Some(hb.account.clone()),
@@ -694,10 +700,15 @@ pub fn edit_proposal_with(
             }
             fixed |= l.payment_method.is_some() && l.payment_method == x.method;
             sum += l.doc;
-            disc += round_to(div(mul(l.doc, *pct)?, Decimal::ONE_HUNDRED)?, dp);
+            disc += cash_discount(cfg, st, it, l, l.doc, *pct, dp)?;
         }
         x.amount = -(sum - disc);
         x.discount = disc;
+        x.withholding = if x.amount > Decimal::ZERO && cfg.accounts.get(&x.account).is_some_and(|a| a.kind == AccountKind::Vendor) {
+            payment_withholding(cfg, st, run.date, &x.items)?
+        } else {
+            Decimal::ZERO
+        };
         if x.amount.is_zero() {
             x.method = None;
             x.bank = None;
@@ -785,9 +796,92 @@ pub struct PaymentRecord {
     pub separate_advice: bool,
 }
 
+/// Produce bank records only for a fully posted run. Unlike the preview call,
+/// an empty document slice cannot stand in for missing payments.
+pub fn posted_payment_medium(cfg: &Config, st: &State, run: &PaymentRun, p: &Proposal, posted: &[Document]) -> R<Vec<PaymentRecord>> {
+    if posted.is_empty() && !p.payments.is_empty() {
+        return Err(Rejection::ProposalInvalid("missing payment postings".into()));
+    }
+    payment_medium(cfg, st, run, p, posted)
+}
+
+/// A bank instruction must represent the live posting and its actual signed
+/// bank movement, including withholding. Match items even for equal amounts.
+fn check_posted(cfg: &Config, st: &State, run: &PaymentRun, p: &Proposal, posted: &[Document]) -> R<()> {
+    if posted.len() != p.payments.len() {
+        return Err(Rejection::ProposalInvalid("posted payment count differs from the proposal".into()));
+    }
+    let mut seen = std::collections::BTreeSet::new();
+    for (x, d) in p.payments.iter().zip(posted) {
+        let invalid = || Rejection::ProposalInvalid(format!("payment {} does not match its posting", d.number));
+        if !seen.insert(&d.number) || st.documents.get(&d.number) != Some(d) || st.reversed.contains(&d.number) {
+            return Err(invalid());
+        }
+        if d.company != cfg.company || d.currency != x.currency || d.date != run.date || d.doc_type != run.doc_type {
+            return Err(invalid());
+        }
+        let mut remaining: std::collections::BTreeSet<_> = d.clears.iter().filter(|it| it.document != d.number).collect();
+        if remaining.is_empty() || remaining.len() != x.items.len() {
+            return Err(invalid());
+        }
+        let mut primary = false;
+        let mut gross = Decimal::ZERO;
+        let mut discount = Decimal::ZERO;
+        let dp = crate::engine::decimals(cfg, &x.currency)?;
+        for (it, pct) in &x.items {
+            if !remaining.remove(it) || st.cleared.get(it).is_none_or(|(by, _)| by != &d.number) {
+                return Err(invalid());
+            }
+            let (source, l) = terms::item_line(st, it)?;
+            if source.company != cfg.company || source.currency != x.currency {
+                return Err(invalid());
+            }
+            gross += l.doc;
+            discount += cash_discount(cfg, st, it, l, l.doc, *pct, dp)?;
+            // A netted customer's item contributes to the total. Only the primary
+            // partner's items identify the recipient, including one-time bank details.
+            if l.account != x.account {
+                if !crate::partners::clears_with(cfg, &x.account, x.partner.as_deref(), l) {
+                    return Err(invalid());
+                }
+                continue;
+            }
+            primary = true;
+            let partner = l.partner.as_deref().map(|p| crate::partners::managing_partner(cfg, p));
+            let payee = crate::partners::payee_for(cfg, st, it)?.filter(|p| Some(p) != l.partner.as_ref() && Some(p) != partner.as_ref());
+            if partner != x.partner || payee != x.payee || crate::partners::one_time_of(st, it) != x.one_time {
+                return Err(invalid());
+            }
+        }
+        if !primary || discount != x.discount || discount - gross != x.amount {
+            return Err(invalid());
+        }
+        let mut bank_lines = d.lines.iter().filter(|l| l.role == LineRole::Payment);
+        let Some(method) = &x.method else {
+            if !x.amount.is_zero() || bank_lines.next().is_some() {
+                return Err(invalid());
+            }
+            continue;
+        };
+        let bank = cfg.payment_methods.iter().find(|m| m.code == *method).ok_or_else(invalid)?;
+        if !run.methods.contains(method) || is_incoming(cfg, method) != (x.amount < Decimal::ZERO) {
+            return Err(invalid());
+        }
+        let account = x.bank.as_ref().unwrap_or(&bank.bank_account);
+        let line = bank_lines.next().ok_or_else(invalid)?;
+        if bank_lines.next().is_some() || &line.account != account || d.line_currency(line) != x.currency || line.doc != -x.paid() {
+            return Err(invalid());
+        }
+    }
+    Ok(())
+}
+
 /// Payment medium records of a proposal; `posted` are the documents of `payment_requests`
 /// in the same order (may be empty for a preview). Zero payments carry no money: no record.
 pub fn payment_medium(cfg: &Config, st: &State, run: &PaymentRun, p: &Proposal, posted: &[Document]) -> R<Vec<PaymentRecord>> {
+    if !posted.is_empty() {
+        check_posted(cfg, st, run, p, posted)?;
+    }
     let mut out = Vec::new();
     for (i, x) in p.payments.iter().enumerate() {
         let Some(code) = &x.method else { continue };
@@ -798,7 +892,7 @@ pub fn payment_medium(cfg: &Config, st: &State, run: &PaymentRun, p: &Proposal, 
         let mut items = Vec::with_capacity(x.items.len());
         for (it, pct) in &x.items {
             let (d, l) = terms::item_line(st, it)?;
-            let disc = round_to(div(mul(l.doc, *pct)?, Decimal::ONE_HUNDRED)?, dp);
+            let disc = cash_discount(cfg, st, it, l, l.doc, *pct, dp)?;
             items.push(AdviceItem {
                 item: it.clone(),
                 date: d.date,

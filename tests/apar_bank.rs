@@ -568,6 +568,38 @@ fn apar_116_proposal_edited_and_checked_again() {
 }
 
 #[test]
+fn bank_output_requires_complete_matching_live_payments() {
+    // Two equal payments from the same bank must still match their own invoices.
+    let mut k = kernel_with(|c| {
+        c.banking.partners.insert(s("V-2"), PartnerPayment { individual_payment: true, ..Default::default() });
+    });
+    bill(&mut k, nov(1), "V-2", "10000");
+    bill(&mut k, nov(2), "V-2", "10000");
+    let r = run(nov(28), de(5), &["NEFT"]);
+    let p = payments::proposal(&k.config, &k.state, &r).expect("proposal");
+    let docs: Vec<_> = payments::payment_requests(&k.config, &r, &p).iter().map(|q| ok(&mut k, q)).collect();
+    assert_eq!(docs.len(), 2);
+    let output = |batch: &payments::Proposal, posted: &[Document]| payments::posted_payment_medium(&k.config, &k.state, &r, batch, posted);
+    assert_eq!(output(&p, &docs).expect("two posted payments").len(), 2);
+    assert!(matches!(output(&p, &[]), Err(Rejection::ProposalInvalid(_))));
+    assert!(output(&p, &docs[..1]).is_err());
+    assert!(output(&p, &[docs[1].clone(), docs[0].clone()]).is_err());
+    assert!(output(&p, &[docs[0].clone(), docs[0].clone()]).is_err());
+    let mut changed = p.clone();
+    changed.payments[0].amount += dec("1");
+    assert!(output(&changed, &docs).is_err());
+    let mut redirected = p.clone();
+    redirected.payments[0].payee = Some(s("V-1"));
+    assert!(output(&redirected, &docs).is_err());
+    let mut discounted = p.clone();
+    discounted.payments[0].items[0].1 = dec("2");
+    assert!(output(&discounted, &docs).is_err());
+    let mut altered = docs.clone();
+    altered[0].text = s("different");
+    assert!(output(&p, &altered).is_err());
+}
+
+#[test]
 fn apar_130_payment_medium_and_advice_notes() {
     // V-1 50,000 on 20 Nov (2 % until 30 Nov): paid 49,000; V-2 eleven bills of 1,000 by
     // cheque: 11,000, too many items for the form -> separate advice.
@@ -1388,4 +1420,23 @@ fn issue_169_credit_item_without_invoice_reference_earns_credit_interest() {
     assert!(x.days > 0);
     assert_eq!((x.base, x.amount), (dec("-36500"), dec("-12") * Decimal::from(x.days)));
     assert_eq!(i.total, x.amount);
+}
+
+#[test]
+fn fixed_cash_discount_is_the_same_in_proposal_edit_and_advice() {
+    let mut k = kernel();
+    let mut bill = sample::journal("JE", nov(20), "INR", &[("220900", Some("V-1"), "-50000"), ("600500", None, "50000")]);
+    if let Request::Journal(j) = &mut bill {
+        j.lines[0].ext = Some(items::ItemExtra { discount_amount: Some(dec("750")), ..Default::default() });
+    }
+    ok(&mut k, &bill);
+    // The fixed 750 replaces the standard 2% of 50,000. Bank movement = 49,250.
+    let r = run(nov(28), de(5), &["NEFT"]);
+    let p = payments::proposal(&k.config, &k.state, &r).expect("proposal");
+    assert_eq!(p.payments[0].amount, dec("49250"));
+    let edited = payments::edit_proposal(&k.config, &k.state, &r, &p, &[], "treasurer").expect("recheck");
+    assert_eq!(edited.proposal, p);
+    let docs: Vec<_> = payments::payment_requests(&k.config, &r, &p).iter().map(|q| ok(&mut k, q)).collect();
+    let records = payments::posted_payment_medium(&k.config, &k.state, &r, &p, &docs).expect("payment");
+    assert_eq!((records[0].amount, records[0].items[0].discount), (dec("49250"), dec("750")));
 }

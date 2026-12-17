@@ -75,6 +75,26 @@ impl Money<'_> {
     }
 }
 
+/// Use one discount calculation for the proposal, clearing and payment advice.
+pub(crate) fn cash_discount(cfg: &Config, st: &State, it: &ItemRef, l: &Line, amount: Decimal, pct: Decimal, dp: u32) -> R<Decimal> {
+    if pct.is_zero() {
+        return Ok(Decimal::ZERO);
+    }
+    if l.ext.as_ref().is_some_and(|e| e.discount_amount.is_some() || e.discount_base.is_some()) {
+        return crate::settle::item_discount(l, amount, pct, dp);
+    }
+    let basis = match l.discount_base {
+        Some(b) => b,
+        None => crate::tax::discount_basis(cfg, st, it, l)?,
+    };
+    if basis == l.doc {
+        return crate::settle::item_discount(l, amount, pct, dp);
+    }
+    let mut line = l.clone();
+    line.ext.get_or_insert_with(Default::default).discount_base = Some(basis);
+    crate::settle::item_discount(&line, amount, pct, dp)
+}
+
 pub(crate) fn clearing(cfg: &Config, st: &State, r: &Clearing) -> R<Draft> {
     clearing_with(cfg, st, r, &crate::settle::ClearingExtra::default())
 }
@@ -287,22 +307,7 @@ pub(crate) fn clearing_with(cfg: &Config, st: &State, r: &Clearing, x: &crate::s
                     return Err(Rejection::DiscountTooHigh { pct, max });
                 }
             }
-            // Discount base: data typed on the item wins; else the gross item, or the item
-            // net of its tax (tax module setting).
-            let explicit = l.ext.as_ref().is_some_and(|e| e.discount_amount.is_some() || e.discount_base.is_some());
-            if explicit {
-                disc += crate::settle::item_discount(l, *dv, pct, dd)?;
-            } else {
-                let mut lb: Line = Line::clone(l);
-                let basis = match l.discount_base {
-                    Some(b) => b,
-                    None => crate::tax::discount_basis(cfg, st, it, l)?,
-                };
-                if basis != l.doc {
-                    lb.ext.get_or_insert_with(Default::default).discount_base = Some(basis);
-                }
-                disc += crate::settle::item_discount(&lb, *dv, pct, dd)?;
-            }
+            disc += cash_discount(cfg, st, it, l, *dv, pct, dd)?;
         }
     }
     // Extra lines posted with the clearing (post with clearing, APAR-085).
@@ -329,6 +334,9 @@ pub(crate) fn clearing_with(cfg: &Config, st: &State, r: &Clearing, x: &crate::s
         diff -= *amount;
         match &rs.account {
             Some(a) => {
+                if r.mode == ClearingMode::Residual {
+                    return Err(Rejection::OutsideTolerance { difference: *amount, limit: Decimal::ZERO });
+                }
                 written_off += *amount;
                 let mut l = new_line(LineRole::PaymentDifference, a.clone());
                 m.fill(&mut l, *amount)?;
