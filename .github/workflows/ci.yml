@@ -1,15 +1,16 @@
+# Checks on every push to main and every pull request that is ready for review (drafts run
+# nothing until marked ready). Format, lint and the bot scripts' tests run in one job; the full
+# test suite in another. Only main saves caches; pull requests read them.
+# The long robustness runs and the dependency checks run nightly (nightly.yml, deps.yml).
+# Actions are pinned to commit IDs; Dependabot keeps the pins and the version comments current.
 name: CI
 
 on:
   push:
     branches: [main]
   pull_request:
+    types: [opened, synchronize, reopened, ready_for_review]
   workflow_dispatch:
-    inputs:
-      nightly:
-        description: "Also run the long nightly-only sequences (TULA_NIGHTLY=1)"
-        type: boolean
-        default: false
 
 permissions:
   contents: read
@@ -26,21 +27,27 @@ env:
 jobs:
   check:
     name: Format and lint
+    if: github.event_name != 'pull_request' || !github.event.pull_request.draft
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v7
-      - uses: dtolnay/rust-toolchain@master
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: dtolnay/rust-toolchain@d915a31d3cb64096b97269d1c7dd6373c82e7d31 # master
         with:
           toolchain: "1.100.1"
           components: clippy, rustfmt
-      - uses: Swatinem/rust-cache@v2
+      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
+        with:
+          save-if: ${{ github.ref == 'refs/heads/main' }}
       - name: Formatting
         run: cargo fmt --all -- --check
       - name: Clippy
         run: cargo clippy --workspace --all-targets --offline -- -D warnings
+      - name: Bot script tests
+        run: node --test .github/scripts/test/
 
   test:
     name: Tests
+    if: github.event_name != 'pull_request' || !github.event.pull_request.draft
     runs-on: ubuntu-latest
     steps:
       # About 120 test programs each link the whole engine (about 100 MB each), more than the
@@ -51,15 +58,14 @@ jobs:
           sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc /usr/local/.ghcup \
             /opt/hostedtoolcache/CodeQL /usr/share/swift /usr/local/share/powershell
           df -h /
-      - uses: actions/checkout@v7
-      - uses: dtolnay/rust-toolchain@master
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: dtolnay/rust-toolchain@d915a31d3cb64096b97269d1c7dd6373c82e7d31 # master
         with:
           toolchain: "1.100.1"
       # The test build is too large for the Actions cache, so only the toolchain setup is cached.
-      - uses: Swatinem/rust-cache@v2
+      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
         with:
           cache-targets: "false"
+          save-if: ${{ github.ref == 'refs/heads/main' }}
       - name: Tests
-        env:
-          TULA_NIGHTLY: ${{ inputs.nightly && '1' || '' }}
         run: cargo test --workspace --offline --profile ci --no-fail-fast

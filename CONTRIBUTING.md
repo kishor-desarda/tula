@@ -68,6 +68,19 @@ These rules protect what the kernel guarantees. A pull request that breaks one w
   ```
 
   Some of them currently fail on known inventory-valuation issues that are still being fixed.
+  The Nightly workflow runs them every night on `main`, allowed to fail until they pass.
+- **Changing an existing expected number needs a reason.** If you change or remove expected
+  amounts in an existing test, add a line `Test change: <why the old numbers were wrong>` to the
+  pull request description. A PR check asks for it.
+
+## Picking an issue
+
+- Comment `/claim` on an issue to take it; the bot assigns it to you. Comment `/unclaim` to give it
+  back. A pull request that says `Closes #N` claims issue N for its author.
+- Claims with no activity for 30 days and no open pull request are released automatically.
+- One pull request per issue: a PR check flags a second open pull request for the same issue.
+- New issues are labelled by area from the issue form. Bug reports without a way to reproduce get
+  `needs-info`, which comes off when the reporter replies; unanswered ones close after 14 days.
 
 ## Before you open a pull request
 
@@ -98,6 +111,11 @@ cargo test --workspace --offline
 
 Commit `Cargo.lock` and `vendor/` together. Only add a new dependency if there is no reasonable way
 without it, and only with a licence compatible with Apache-2.0.
+
+`deny.toml` lists the allowed licences and sources, and the Dependencies workflow checks every
+dependency against it and against known security advisories, nightly and whenever a manifest or
+the lockfile changes. Run the same check locally with `cargo deny check`
+([cargo-deny](https://github.com/EmbarkStudios/cargo-deny)).
 
 ## Original work only
 
