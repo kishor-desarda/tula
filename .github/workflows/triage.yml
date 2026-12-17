@@ -1,0 +1,34 @@
+# Issue triage bot (logic and tests in .github/scripts/): area labels from the issue form,
+# `needs-info` for bug reports without a reproduction, removed when the author replies, and a
+# daily sweep that closes `needs-info` issues left unanswered for 14 days.
+name: Triage
+
+on:
+  issues:
+    types: [opened]
+  issue_comment:
+    types: [created]
+  schedule:
+    - cron: "11 4 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read # to read .github/scripts
+  issues: write
+
+concurrency:
+  group: triage-${{ github.event.issue.number || 'sweep' }}
+
+jobs:
+  triage:
+    if: github.event_name != 'issue_comment' || !github.event.issue.pull_request
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          sparse-checkout: .github/scripts
+      - uses: actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3 # v9.0.0
+        with:
+          script: |
+            const run = require('./.github/scripts/triage.js');
+            await run({ github, context, core });

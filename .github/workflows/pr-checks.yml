@@ -1,0 +1,34 @@
+# Quick pull request checks (logic and tests in .github/scripts/): one pull request per issue, and
+# a `Test change:` line when existing test expectations change. Not a required check.
+# The checks run from the base branch's scripts with a read-only token.
+name: PR checks
+
+on:
+  pull_request:
+    types: [opened, edited, synchronize, reopened, ready_for_review]
+
+permissions:
+  contents: read
+  pull-requests: read
+
+concurrency:
+  group: pr-checks-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  checks:
+    name: PR checks
+    if: ${{ !github.event.pull_request.draft }}
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.event.pull_request.base.sha }}
+          sparse-checkout: .github/scripts
+      # Skipped on the pull request that introduces the scripts, before they exist on the base.
+      - if: hashFiles('.github/scripts/pr-checks.js') != ''
+        uses: actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3 # v9.0.0
+        with:
+          script: |
+            const run = require('./.github/scripts/pr-checks.js');
+            await run({ github, context, core });
