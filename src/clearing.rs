@@ -102,6 +102,17 @@ pub(crate) fn clearing(cfg: &Config, st: &State, r: &Clearing) -> R<Draft> {
 /// Clearing with the extensions of `ClearingExtra` (items of linked accounts and other
 /// currencies, typed rate, several reasons, extra lines, payee); see `settle`.
 pub(crate) fn clearing_with(cfg: &Config, st: &State, r: &Clearing, x: &crate::settle::ClearingExtra) -> R<Draft> {
+    clearing_checked(cfg, st, r, x, false)
+}
+
+/// A clearing whose charged-off differences were already decided by their own workflow (a
+/// resolved dispute case, an accepted deduction): in a residual clearing those write-offs are
+/// not measured against the user's payment tolerance again. A full clearing still is.
+pub(crate) fn clearing_approved(cfg: &Config, st: &State, r: &Clearing, x: &crate::settle::ClearingExtra) -> R<Draft> {
+    clearing_checked(cfg, st, r, x, true)
+}
+
+fn clearing_checked(cfg: &Config, st: &State, r: &Clearing, x: &crate::settle::ClearingExtra, approved: bool) -> R<Draft> {
     let acc = account(cfg, &r.account)?;
     let kind = acc.kind;
     if kind == AccountKind::Gl && !acc.open_items {
@@ -334,9 +345,6 @@ pub(crate) fn clearing_with(cfg: &Config, st: &State, r: &Clearing, x: &crate::s
         diff -= *amount;
         match &rs.account {
             Some(a) => {
-                if r.mode == ClearingMode::Residual {
-                    return Err(Rejection::OutsideTolerance { difference: *amount, limit: Decimal::ZERO });
-                }
                 written_off += *amount;
                 let mut l = new_line(LineRole::PaymentDifference, a.clone());
                 m.fill(&mut l, *amount)?;
@@ -358,9 +366,15 @@ pub(crate) fn clearing_with(cfg: &Config, st: &State, r: &Clearing, x: &crate::s
         }
     }
 
-    // Tolerance applies to everything written off: the charged-off reasons and the rest.
-    let tol = diff + written_off;
-    if r.mode == ClearingMode::Full && !tol.is_zero() {
+    // Tolerance applies to everything written off: the charged-off reasons and, in a full
+    // clearing, the rest. In every other mode the rest stays open, but a charged-off reason is
+    // still a write-off and needs the user's tolerance (a residual clearing is no way around it).
+    let tol = match r.mode {
+        ClearingMode::Full => diff + written_off,
+        _ if approved => Decimal::ZERO,
+        _ => written_off,
+    };
+    if !tol.is_zero() {
         let loss = tol > Decimal::ZERO;
         let (abs, pct) = if loss {
             (min_opt(ug.loss_abs, pg.loss_abs), min_opt(ug.loss_pct, pg.loss_pct))
@@ -391,9 +405,9 @@ pub(crate) fn clearing_with(cfg: &Config, st: &State, r: &Clearing, x: &crate::s
             }
         }
         // Absorb a small difference into the discount, if the discount is larger than the
-        // difference in every currency (CL10).
+        // difference in every currency (CL10). Only a full clearing writes the rest off.
         let adjust = if diff > Decimal::ZERO { pg.discount_adjust_loss } else { pg.discount_adjust_gain };
-        if let Some(a) = adjust {
+        if let (ClearingMode::Full, Some(a)) = (r.mode, adjust) {
             let fits = !disc.is_zero()
                 && diff.abs() <= m.limit(a)?
                 && disc.abs() > diff.abs()

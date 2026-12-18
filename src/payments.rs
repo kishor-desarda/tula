@@ -494,11 +494,8 @@ pub fn proposal_with(cfg: &Config, st: &State, run: &PaymentRun, opt: &RunOption
             // Withholding at payment shown in the proposal (TAX-162): vendors with payment-time
             // withholding types.
             let payment_items = pcts(&chunk);
-            let withholding = if !incoming && kind == AccountKind::Vendor {
-                payment_withholding(cfg, st, run.date, &payment_items)?
-            } else {
-                Decimal::ZERO
-            };
+            let withholding =
+                if !incoming && kind == AccountKind::Vendor { payment_withholding(cfg, st, run.date, &payment_items)? } else { Decimal::ZERO };
             out.payments.push(ProposedPayment {
                 account: account.clone(),
                 partner: partner.clone(),

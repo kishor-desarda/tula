@@ -640,7 +640,20 @@ impl ItemRequest {
 /// out at the table rate in the clearing currency, so a clearing with a typed rate or items of
 /// another currency that would need them is refused rather than posted with wrong tax.
 pub(crate) fn clearing_ex(cfg: &Config, st: &State, x: &crate::settle::ClearingEx) -> R<crate::engine::Draft> {
-    let mut d = crate::clearing::clearing_with(cfg, st, &x.clearing, &x.extra)?;
+    clearing_ex_checked(cfg, st, x, false)
+}
+
+/// `clearing_ex` for a workflow that already decided its write-offs (see `clearing_approved`).
+pub(crate) fn clearing_ex_approved(cfg: &Config, st: &State, x: &crate::settle::ClearingEx) -> R<crate::engine::Draft> {
+    clearing_ex_checked(cfg, st, x, true)
+}
+
+fn clearing_ex_checked(cfg: &Config, st: &State, x: &crate::settle::ClearingEx, approved: bool) -> R<crate::engine::Draft> {
+    let mut d = if approved {
+        crate::clearing::clearing_approved(cfg, st, &x.clearing, &x.extra)?
+    } else {
+        crate::clearing::clearing_with(cfg, st, &x.clearing, &x.extra)?
+    };
     let before = (d.lines.len(), d.tax_items.len());
     crate::tax::after_clearing(cfg, st, &x.clearing, &mut d)?;
     if (d.lines.len(), d.tax_items.len()) != before {
