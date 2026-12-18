@@ -7,6 +7,10 @@
 <!-- Which rules does this touch (double entry, period cut-off, numbering, subledger = ledger, ...)?
      How do you know they still hold? -->
 
+<!-- If you change or remove expected numbers in existing tests, explain why on its own line:
+Test change: <why the old numbers were wrong>
+-->
+
 ## Checklist
 
 - [ ] Tests cover the change, with expected amounts worked out by hand.
