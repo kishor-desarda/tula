@@ -161,6 +161,8 @@ pub(crate) fn build(cfg: &Config, st: &State, req: &Request, ctx: &Context) -> R
             return crate::encumbrance::settle(cfg, st, s, ctx);
         }
     }
+    let controlled = if cfg.controls.is_some() { crate::controls::auth::with_tolerance(req, ctx)? } else { None };
+    let req = controlled.as_ref().unwrap_or(req);
     let mut draft = match req {
         Request::Journal(j) if crate::tax::routes_journal(cfg, j) => crate::tax::journal(cfg, st, j, &crate::tax::TaxHeader::default())?,
         Request::Journal(j) => journal(cfg, j)?,

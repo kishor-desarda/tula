@@ -33,6 +33,21 @@ fn a_stored_document_applied_twice_is_refused() {
 }
 
 #[test]
+fn company_checked_restore_rejects_a_valid_foreign_document_before_mutation() {
+    let mut k = Kernel::new(sample::config());
+    let d = k.execute(&journal()).expect("valid journal");
+    let mut other = k.config.clone();
+    other.company = "OTHER".into();
+    let mut rebuilt = ledger_kernel::State::default();
+    let before = rebuilt.clone();
+    let err = rebuilt.apply_document_for(&other, d.clone());
+    assert_eq!(err, Err(Rejection::WrongCompany { expected: other.company, actual: k.config.company.clone() }));
+    assert_eq!(rebuilt, before);
+    rebuilt.apply_document_for(&k.config, d).expect("correct company");
+    assert_eq!(rebuilt, k.state);
+}
+
+#[test]
 fn a_posting_changed_after_posting_is_refused() {
     let mut k = Kernel::new(sample::config());
     let mut p = post(&k.config, &k.state, &journal()).unwrap_or_else(|e| panic!("{e:?}"));

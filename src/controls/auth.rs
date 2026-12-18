@@ -412,17 +412,6 @@ pub(crate) fn check_request(cfg: &Config, p: &Controls, st: &State, req: &Reques
             return Err(Rejection::NotAuthorised(format!("{name} may not post {what} ({amount})")));
         }
     }
-    // A clearing's own tolerance profile must be the user's (CTL-058).
-    let clearing = match req {
-        Request::Clearing(c) => Some(c),
-        Request::Cheque(crate::cheques::ChequeRequest::Pay { clearing, .. }) => Some(clearing),
-        _ => None,
-    };
-    if let Some(c) = clearing {
-        if c.user_group.is_some() && c.user_group != user.tolerance_group {
-            return Err(Rejection::NotAuthorised(format!("user {name} belongs to tolerance profile {:?}", user.tolerance_group)));
-        }
-    }
     // Inventory differences: a user with an inventory group posts under that group only
     // (CTL-062); users without one keep posting as before.
     if let Request::Logistics(crate::logistics::LogisticsRequest::CountPost(c)) = req {
@@ -431,6 +420,34 @@ pub(crate) fn check_request(cfg: &Config, p: &Controls, st: &State, req: &Reques
         }
     }
     Ok(())
+}
+
+/// Bind the effective user profile before clearing calculates any differences (CTL-058).
+/// Keep the caller's original request intact for the replay stamp.
+pub(crate) fn with_tolerance(req: &Request, ctx: &Context) -> R<Option<Request>> {
+    use crate::cheques::ChequeRequest;
+    use crate::items::ItemRequest;
+    use crate::tax::TaxRequest;
+
+    let mut copy = match req {
+        Request::Clearing(_)
+        | Request::Cheque(ChequeRequest::Pay { .. } | ChequeRequest::Deposit { .. })
+        | Request::Tax(TaxRequest::Payment(_))
+        | Request::Items(ItemRequest::ClearingEx(_)) => req.clone(),
+        _ => return Ok(None),
+    };
+    let c = match &mut copy {
+        Request::Clearing(c) => c,
+        Request::Cheque(ChequeRequest::Pay { clearing, .. } | ChequeRequest::Deposit { clearing, .. }) => clearing,
+        Request::Tax(TaxRequest::Payment(x)) => &mut x.clearing,
+        Request::Items(ItemRequest::ClearingEx(x)) => &mut x.clearing,
+        _ => return Ok(None),
+    };
+    if c.user_group.is_some() && c.user_group != ctx.user_group {
+        return Err(Rejection::NotAuthorised(format!("user belongs to tolerance profile {:?}", ctx.user_group)));
+    }
+    c.user_group.clone_from(&ctx.user_group);
+    Ok(Some(copy))
 }
 
 /// Authority for the controls' own requests: an activity on an object.

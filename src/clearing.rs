@@ -75,6 +75,26 @@ impl Money<'_> {
     }
 }
 
+/// Use one discount calculation for the proposal, clearing and payment advice.
+pub(crate) fn cash_discount(cfg: &Config, st: &State, it: &ItemRef, l: &Line, amount: Decimal, pct: Decimal, dp: u32) -> R<Decimal> {
+    if pct.is_zero() {
+        return Ok(Decimal::ZERO);
+    }
+    if l.ext.as_ref().is_some_and(|e| e.discount_amount.is_some() || e.discount_base.is_some()) {
+        return crate::settle::item_discount(l, amount, pct, dp);
+    }
+    let basis = match l.discount_base {
+        Some(b) => b,
+        None => crate::tax::discount_basis(cfg, st, it, l)?,
+    };
+    if basis == l.doc {
+        return crate::settle::item_discount(l, amount, pct, dp);
+    }
+    let mut line = l.clone();
+    line.ext.get_or_insert_with(Default::default).discount_base = Some(basis);
+    crate::settle::item_discount(&line, amount, pct, dp)
+}
+
 pub(crate) fn clearing(cfg: &Config, st: &State, r: &Clearing) -> R<Draft> {
     clearing_with(cfg, st, r, &crate::settle::ClearingExtra::default())
 }
@@ -82,6 +102,17 @@ pub(crate) fn clearing(cfg: &Config, st: &State, r: &Clearing) -> R<Draft> {
 /// Clearing with the extensions of `ClearingExtra` (items of linked accounts and other
 /// currencies, typed rate, several reasons, extra lines, payee); see `settle`.
 pub(crate) fn clearing_with(cfg: &Config, st: &State, r: &Clearing, x: &crate::settle::ClearingExtra) -> R<Draft> {
+    clearing_checked(cfg, st, r, x, false)
+}
+
+/// A clearing whose charged-off differences were already decided by their own workflow (a
+/// resolved dispute case, an accepted deduction): in a residual clearing those write-offs are
+/// not measured against the user's payment tolerance again. A full clearing still is.
+pub(crate) fn clearing_approved(cfg: &Config, st: &State, r: &Clearing, x: &crate::settle::ClearingExtra) -> R<Draft> {
+    clearing_checked(cfg, st, r, x, true)
+}
+
+fn clearing_checked(cfg: &Config, st: &State, r: &Clearing, x: &crate::settle::ClearingExtra, approved: bool) -> R<Draft> {
     let acc = account(cfg, &r.account)?;
     let kind = acc.kind;
     if kind == AccountKind::Gl && !acc.open_items {
@@ -287,22 +318,7 @@ pub(crate) fn clearing_with(cfg: &Config, st: &State, r: &Clearing, x: &crate::s
                     return Err(Rejection::DiscountTooHigh { pct, max });
                 }
             }
-            // Discount base: data typed on the item wins; else the gross item, or the item
-            // net of its tax (tax module setting).
-            let explicit = l.ext.as_ref().is_some_and(|e| e.discount_amount.is_some() || e.discount_base.is_some());
-            if explicit {
-                disc += crate::settle::item_discount(l, *dv, pct, dd)?;
-            } else {
-                let mut lb: Line = Line::clone(l);
-                let basis = match l.discount_base {
-                    Some(b) => b,
-                    None => crate::tax::discount_basis(cfg, st, it, l)?,
-                };
-                if basis != l.doc {
-                    lb.ext.get_or_insert_with(Default::default).discount_base = Some(basis);
-                }
-                disc += crate::settle::item_discount(&lb, *dv, pct, dd)?;
-            }
+            disc += cash_discount(cfg, st, it, l, *dv, pct, dd)?;
         }
     }
     // Extra lines posted with the clearing (post with clearing, APAR-085).
@@ -350,9 +366,15 @@ pub(crate) fn clearing_with(cfg: &Config, st: &State, r: &Clearing, x: &crate::s
         }
     }
 
-    // Tolerance applies to everything written off: the charged-off reasons and the rest.
-    let tol = diff + written_off;
-    if r.mode == ClearingMode::Full && !tol.is_zero() {
+    // Tolerance applies to everything written off: the charged-off reasons and, in a full
+    // clearing, the rest. In every other mode the rest stays open, but a charged-off reason is
+    // still a write-off and needs the user's tolerance (a residual clearing is no way around it).
+    let tol = match r.mode {
+        ClearingMode::Full => diff + written_off,
+        _ if approved => Decimal::ZERO,
+        _ => written_off,
+    };
+    if !tol.is_zero() {
         let loss = tol > Decimal::ZERO;
         let (abs, pct) = if loss {
             (min_opt(ug.loss_abs, pg.loss_abs), min_opt(ug.loss_pct, pg.loss_pct))
@@ -383,9 +405,9 @@ pub(crate) fn clearing_with(cfg: &Config, st: &State, r: &Clearing, x: &crate::s
             }
         }
         // Absorb a small difference into the discount, if the discount is larger than the
-        // difference in every currency (CL10).
+        // difference in every currency (CL10). Only a full clearing writes the rest off.
         let adjust = if diff > Decimal::ZERO { pg.discount_adjust_loss } else { pg.discount_adjust_gain };
-        if let Some(a) = adjust {
+        if let (ClearingMode::Full, Some(a)) = (r.mode, adjust) {
             let fits = !disc.is_zero()
                 && diff.abs() <= m.limit(a)?
                 && disc.abs() > diff.abs()

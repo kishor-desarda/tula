@@ -262,6 +262,19 @@ fn ctl_016_017_union_and_allowed() {
     assert!(auth::allowed(&sample::config(), "ANYONE", Activity::Post, &scope, TODAY));
 }
 
+#[test]
+fn clearing_uses_the_assigned_tolerance_when_the_request_omits_it() {
+    let mut k = kernel();
+    pol(&mut k).users.get_mut("TREAS1").expect("treasurer").tolerance_group = Some(st("JUNIOR"));
+    let inv = ok_by(&mut k, &bill("200000"), "CLERK1");
+    let too_much = pay(vec![item(&inv, 2)], "199500");
+    assert!(matches!(no_by(&mut k, &too_much, "TREAS1"), Rejection::NoToleranceGroup(_)));
+    k.config.user_tolerances.insert(st("JUNIOR"), ToleranceGroup { gain_abs: Some(dec("100")), ..Default::default() });
+    // Paying 199,500 on a 200,000 liability gives a 500 gain. The user's limit is 100.
+    assert!(matches!(no_by(&mut k, &too_much, "TREAS1"), Rejection::OutsideTolerance { .. }));
+    ok_by(&mut k, &pay(vec![item(&inv, 2)], "199900"), "TREAS1");
+}
+
 /// CTL-058, CTL-019: the tolerance profile comes from the user master: a caller cannot pick
 /// another, and its document limit applies to every posting.
 #[test]

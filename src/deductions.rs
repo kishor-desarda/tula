@@ -707,7 +707,8 @@ fn apply(cfg: &Config, st: &State, r: &ApplyPayment) -> R<Draft> {
     if cl.reference.is_none() {
         cl.reference = created.first().and_then(|(_, x, _, _)| x.customer_reference.clone());
     }
-    let mut d = crate::items::clearing_ex(cfg, st, &ClearingEx { clearing: cl, extra: ClearingExtra { differences, ..Default::default() } })?;
+    let mut d =
+        crate::items::clearing_ex_approved(cfg, st, &ClearingEx { clearing: cl, extra: ClearingExtra { differences, ..Default::default() } })?;
     for (id, x, category, written_off) in created {
         if !written_off {
             tag(&mut d, &id, &x.reason, x.amount)?;
@@ -928,7 +929,7 @@ fn resolve(cfg: &Config, st: &State, s: &DeductionSettings, ded: &Deduction, r: 
         discount_override: Vec::new(),
         payment_run: false,
     };
-    let mut d = crate::items::clearing_ex(cfg, st, &ClearingEx { clearing: cl, extra })?;
+    let mut d = crate::items::clearing_ex_approved(cfg, st, &ClearingEx { clearing: cl, extra })?;
     if !kept.is_zero() {
         tag(&mut d, &ded.id, &ded.reason, kept)?;
     }

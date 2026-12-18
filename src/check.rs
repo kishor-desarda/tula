@@ -62,6 +62,9 @@ pub fn audit(cfg: &Config, st: &State) -> Result<(), String> {
     }
     for n in &st.order {
         let d = st.documents.get(n).ok_or_else(|| format!("document {n} missing"))?;
+        if &d.number != n || d.company != cfg.company {
+            return Err(format!("document {n} does not match its number or company"));
+        }
         document(d)?;
         for l in &d.lines {
             let b = derived.entry(l.account.clone()).or_default();
@@ -198,7 +201,10 @@ pub fn audit(cfg: &Config, st: &State) -> Result<(), String> {
         }
     }
     // Documents of other ledgers only count in their number ranges too.
-    for d in st.dims.ledger_docs.values() {
+    for (n, d) in &st.dims.ledger_docs {
+        if &d.number != n || d.company != cfg.company || st.documents.contains_key(n) {
+            return Err(format!("parallel document {n} has an inconsistent number or company"));
+        }
         if let Some(k) = d.counter_key() {
             let c = per_series.entry(k).or_default();
             *c = c.saturating_add(d.counter_step());

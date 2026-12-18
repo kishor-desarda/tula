@@ -4,6 +4,7 @@
 
 mod ctl_common;
 mod materials_common;
+mod tax_common;
 
 use ctl_common::*;
 use ledger_kernel::controls::release::{self, proposal_payments};
@@ -178,6 +179,25 @@ fn po_ref() -> ObjectRef {
     obj(ObjectKind::PurchaseOrder, PO)
 }
 
+#[test]
+fn order_approval_uses_the_same_pricing_units_as_the_receipt() {
+    let mut k = materials_kernel(vec![strategy(ObjectKind::PurchaseOrder, vec![lvl("8000", "BUYHEAD")])]);
+    // 50 kg at 1,250 per 10 kg plus 8 pieces of 2.5 kg at 125 per kg = 6,250 + 2,500.
+    let bulk = matc::with_line(matc::ol(10, "M-500", "50", "1250"), |l| {
+        l.unit = Some(st("KG"));
+        l.price_unit = Some(dec("10"));
+    });
+    let sheets = matc::with_line(matc::ol(20, "M-500", "8", "125"), |l| l.price_uom = Some(st("KG")));
+    ok_by(&mut k, &matc::po(PO, matc::nov(1), vec![bulk, sheets]), "BUYER1");
+    let status = release::status(&k.config, &k.state, &po_ref()).expect("order status");
+    assert_eq!((status.value, status.required), (dec("8750"), strs(&["BUYHEAD"])));
+    let receipt = matc::gr(matc::nov(5), vec![matc::rl(PO, 10, "50"), matc::rl(PO, 20, "8")]);
+    assert_eq!(no_by(&mut k, &receipt, "BUYER1"), Rejection::ReleaseRequired(st(PO)));
+    ok_by(&mut k, &approve(ObjectKind::PurchaseOrder, PO), "HEAD1");
+    ok_by(&mut k, &receipt, "BUYER1");
+    assert_eq!(k.state.stock_of("M-500", "P1").local, dec("8750"));
+}
+
 fn released(k: &Kernel, o: &ObjectRef) -> bool {
     release::is_released(&k.config, &k.state, o).unwrap_or_else(|e| panic!("{e:?}"))
 }
@@ -304,6 +324,62 @@ fn run() -> payments::PaymentRun {
         accounts: vec![],
         user_group: None,
     }
+}
+
+#[test]
+fn proposal_approval_translates_each_payment_at_submission() {
+    let kind = ObjectKind::PaymentProposal;
+    let mut k = kernel(vec![strategy(kind, vec![lvl("500000", "CFO")])]);
+    let mut foreign = vendor_invoice("10000");
+    if let Request::Journal(j) = &mut foreign {
+        j.currency = st("USD");
+    }
+    let usd = ok_by(&mut k, &foreign, "POWER");
+    let inr = ok_by(&mut k, &vendor_invoice("50000"), "POWER");
+    let payment = |doc: &Document, amount: &str| ProposalPayment {
+        account: st("220900"),
+        partner: Some(st("V-1")),
+        items: vec![item(doc, 1)],
+        amount: dec(amount),
+    };
+    let mut mixed = payment(&usd, "10000");
+    mixed.items.push(item(&inr, 1));
+    let bad = submit(kind, "MIXED", "0", vec![mixed]);
+    assert!(matches!(no_by(&mut k, &bad, "TREAS1"), Rejection::ItemMismatch { .. }));
+    // At the 10 Dec rate of 85, USD 10,000 plus INR 50,000 needs the CFO's approval.
+    let batch = submit(kind, "FX", "0", vec![payment(&usd, "10000"), payment(&inr, "50000")]);
+    ok_by(&mut k, &batch, "TREAS1");
+    let status = release::status(&k.config, &k.state, &obj(kind, "FX")).expect("proposal status");
+    assert_eq!((status.value, status.required), (dec("900000"), strs(&["CFO"])));
+    ok_by(&mut k, &approve(kind, "FX"), "CFO1");
+    assert!(released(&k, &obj(kind, "FX")));
+}
+
+#[test]
+fn approved_electronic_transfer_with_withholding_uses_the_gross_settlement() {
+    use ledger_kernel::withholding::{WhtTime, WhtType};
+    let kind = ObjectKind::PaymentProposal;
+    let mut k = controlled(tax_common::kernel(), policy());
+    pol(&mut k).strategies = vec![strategy(kind, vec![lvl("11000", "TREASURY")])];
+    pol(&mut k).payment_run_doc_types = strs(&["PY"]);
+    let withholding = WhtType { at: WhtTime::Payment, ..tax_common::wtype("194J", "10") };
+    k.config.tax.withholding.types.insert(st("194J"), withholding);
+    k.config.tax.partners.get_mut("V-1").expect("vendor").wht = vec![tax_common::pw("194J")];
+    // 11,800 payable including tax, less 10% of the net fees of 10,000 = 10,800 to the bank.
+    let lines = [("220900", Some("V-1"), "-11800", None), ("607500", None, "10000", tax_common::code_of("P2"))];
+    let bill = tax_common::jr("PI", Date::new(2026, 11, 10), "INR", &lines);
+    ok_by(&mut k, &bill, "POWER");
+    let prop = payments::proposal(&k.config, &k.state, &run()).expect("proposal");
+    let requests = payments::payment_requests(&k.config, &run(), &prop);
+    assert_eq!(requests.len(), 1);
+    let transfer = &requests[0];
+    assert!(matches!(transfer, Request::Tax(tax::TaxRequest::Payment(_))));
+    ok_by(&mut k, &submit(kind, "WHT", "0", proposal_payments(&prop)), "TREAS1");
+    assert!(matches!(no_by(&mut k, transfer, "POWER"), Rejection::Controls(_)));
+    ok_by(&mut k, &approve(kind, "WHT"), "TREAS2");
+    let posted = ok_by(&mut k, transfer, "POWER");
+    assert_eq!(tax_common::on(&posted, "111400"), dec("-10800"));
+    assert_eq!(tax_common::on(&posted, "387200"), dec("-1000"));
 }
 
 /// CTL-040, CTL-041: payment-run documents only from a released proposal; the submitter

@@ -136,8 +136,30 @@ impl Certificate {
 /// The close certificate of a period from the state's documents (main ledger, posting
 /// order) and the configuration in force.
 pub fn certificate(cfg: &Config, st: &State, fiscal_year: i32, period: u32) -> Result<Certificate, String> {
-    let docs: Vec<&Document> = st.order.iter().filter_map(|n| st.documents.get(n)).collect();
+    let mut docs = Vec::with_capacity(st.order.len());
+    let mut seen = BTreeSet::new();
+    for n in &st.order {
+        let d = st.documents.get(n).ok_or_else(|| format!("document {n} missing"))?;
+        if &d.number != n || !seen.insert(n) {
+            return Err(format!("incorrect or repeated document number {n} in posting order"));
+        }
+        docs.push(d);
+    }
+    if docs.len() != st.documents.len() {
+        return Err("posting order omits stored documents".into());
+    }
+    check_company(&cfg.company, docs.iter().copied().chain(st.dims.ledger_docs.values()))?;
     build(Some(cfg), &cfg.company, &docs, (fiscal_year, period))
+}
+
+// Check the entire input before narrowing the proof to one ledger and period.
+fn check_company<'a>(company: &str, documents: impl Iterator<Item = &'a Document>) -> Result<(), String> {
+    for d in documents {
+        if d.company != company {
+            return Err(format!("document {} belongs to {} instead of {company}", d.number, d.company));
+        }
+    }
+    Ok(())
 }
 
 /// An auditor's check of a certificate against the documents alone (all documents of the
@@ -148,6 +170,7 @@ pub fn verify(cert: &Certificate, documents: &[Document]) -> Result<(), String> 
     if cert.compute_hash()? != cert.hash {
         return Err("certificate hash does not match its content".into());
     }
+    check_company(&cert.company, documents.iter())?;
     let docs: Vec<&Document> = documents.iter().filter(|d| crate::dims::in_leading(d)).collect();
     let again = build(None, &cert.company, &docs, (cert.fiscal_year, cert.period))?;
     if again.documents != cert.documents {
@@ -180,6 +203,10 @@ pub fn verify(cert: &Certificate, documents: &[Document]) -> Result<(), String> 
 /// Re-derive the whole certificate from the documents and the configuration; it must equal
 /// the given one and be clean.
 pub fn verify_with_config(cert: &Certificate, cfg: &Config, documents: &[Document]) -> Result<(), String> {
+    if cfg.company != cert.company {
+        return Err("certificate and configuration identify different companies".into());
+    }
+    check_company(&cert.company, documents.iter())?;
     let docs: Vec<&Document> = documents.iter().filter(|d| crate::dims::in_leading(d)).collect();
     let again = build(Some(cfg), &cert.company, &docs, (cert.fiscal_year, cert.period))?;
     if again != *cert {

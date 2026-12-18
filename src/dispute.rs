@@ -349,7 +349,7 @@ fn resolve(cfg: &Config, st: &State, r: &ResolveCase) -> R<Draft> {
             discount_override: Vec::new(),
             payment_run: false,
         };
-        crate::items::clearing_ex(cfg, st, &ClearingEx { clearing: cl, extra })
+        crate::items::clearing_ex_approved(cfg, st, &ClearingEx { clearing: cl, extra })
     };
     let open_total: Decimal = open_items.iter().filter_map(|it| crate::terms::item_line(st, it).ok()).map(|(_, l)| l.doc).sum();
     let check_amount = |amount: Decimal| -> R<()> {

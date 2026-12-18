@@ -168,8 +168,10 @@ tula keeps the books correct; your application keeps them safe and available.
 - **Store before you apply.** Save the document returned by `post` in your database, then call
   `State::apply`. If storing fails, nothing was applied and the posting can simply be retried.
 - **Recover by replay.** To rebuild the state after a restart, start from `State::default()` and
-  call `State::apply_document` for every stored document, in posting order. It refuses a
-  document stored twice or altered in storage, and `check::audit` verifies the result.
+  call `State::apply_document_for(&config, document)` for each document in posting order.
+  It checks the company, document number and hash before applying. Python replay uses the
+  same checks. Run `check::audit` after recovery. A close certificate also requires a
+  complete main-ledger posting order and matching company throughout.
 - **Do not edit the state directly.** `State`'s fields are public so you can read and store them,
   but changing them bypasses every rule. Change the books only through `post` and `apply`; the
   auditor reports anything else.
@@ -235,7 +237,13 @@ module (or group of modules) in `src/`.
 - **Open items and clearing** (`clearing`, `settle`): payment, offset, residual, partial and on-account clearing, payment blocks, clearing reset.
 - **Payment terms** (`terms`, `installments`, `net_discount`): baseline dates, discount tiers, installments, net method for cash discount.
 - **Partners** (`partners`): head office and branches, customer/vendor netting, alternative payee, one-time accounts, posting and payment blocks, duplicate-invoice check.
-- **Payment run** (`payments`): payment proposals, automatic release of blocked invoices, automatic clearing; the MSME vendor-terms rule (`banking`).
+- **Payment run** (`payments`) supports payment proposals, automatic release of blocked invoices,
+  automatic clearing and the MSME vendor-terms rule (`banking`). Proposal approval uses company
+  currency at submission. Edits recalculate discounts and withholding for the remaining items.
+  Use `payment_medium` with an empty document list for previews. For bank output use
+  `posted_payment_medium` with the posted documents in proposal order and the same configuration.
+  It checks the cleared items, recipient and actual bank movement. The host remains responsible
+  for protecting master bank details and preventing repeat dispatch.
 - **Banking** (`bank`, `banking`, `cheques`, `cash`): bank-statement interpretation and reconciliation, house banks, cheque register (lots, voids, encashment), cash journals.
 - **Bills of exchange** (`bills`), **special-ledger transactions** (`special`): down payments, noted items, guarantees, doubtful receivables, individual value adjustments.
 - **Collections** (`dunning`, `interest`, `credit`, `dispute`, `deductions`): dunning procedures and levels, interest on arrears, credit checks, dispute cases, customer deductions and claims.

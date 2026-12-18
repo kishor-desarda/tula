@@ -1304,7 +1304,8 @@ pub enum ClearingMode {
     /// Clear all items; a difference must be within tolerance.
     #[default]
     Full,
-    /// Clear all items; the whole difference becomes a new open item (nothing written off).
+    /// Clear all items; the difference becomes a new open item. Only parts charged off through a
+    /// difference reason are written off, within the user's tolerance.
     Residual,
     /// Clear nothing; the payment is an open item referring to the (first) invoice.
     Partial,
@@ -2089,6 +2090,11 @@ pub enum Rejection {
     AlreadyApplied(String),
     /// The document's hash does not match its content: it was changed after posting.
     DocumentAltered(String),
+    /// A stored document belongs to a different company than the one being restored.
+    WrongCompany {
+        expected: String,
+        actual: String,
+    },
     ExternalReversalType(String),
     RateDeviation {
         typed: Decimal,

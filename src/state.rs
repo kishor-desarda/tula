@@ -183,7 +183,15 @@ impl State {
         self.apply_document(p.document)
     }
 
-    /// Apply a stored document (also used to rebuild state from the database, in order).
+    /// Restore a document into the configured company, checking identity before any mutation.
+    pub fn apply_document_for(&mut self, cfg: &Config, d: Document) -> Result<(), Rejection> {
+        if d.company != cfg.company {
+            return Err(Rejection::WrongCompany { expected: cfg.company.clone(), actual: d.company });
+        }
+        self.apply_document(d)
+    }
+
+    /// Apply a stored document whose company the caller has already checked.
     /// Refused, with the state unchanged, if a document with the same number was already applied
     /// or the document's hash does not match its content.
     pub fn apply_document(&mut self, d: Document) -> Result<(), Rejection> {
