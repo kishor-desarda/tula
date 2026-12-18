@@ -76,7 +76,7 @@ These rules protect what the kernel guarantees. A pull request that breaks one w
 ## Picking an issue
 
 - Comment `/claim` on an issue to take it; the bot assigns it to you. Comment `/unclaim` to give it
-  back. A pull request that says `Closes #N` claims issue N for its author.
+  back. An open pull request that says `Closes #N` claims issue N for its author within a day.
 - Claims with no activity for 30 days and no open pull request are released automatically.
 - One pull request per issue: a PR check flags a second open pull request for the same issue.
 - New issues are labelled by area from the issue form. Bug reports without a way to reproduce get

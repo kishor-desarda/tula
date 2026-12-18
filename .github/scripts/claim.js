@@ -1,8 +1,10 @@
 // Claiming issues (.github/workflows/claim.yml):
 // - `/claim` in an issue comment assigns the commenter, unless someone else already has it;
 // - `/unclaim` releases it;
-// - a pull request that closes an issue (`Closes #N`, `Fixes #N`) claims it for its author;
-// - a daily sweep releases claims with no activity for 30 days and no open pull request.
+// - a daily sweep claims an unassigned issue for the author of an open pull request that closes
+//   it (`Closes #N`, `Fixes #N`), and releases claims with no activity for 30 days and no open
+//   pull request. (Done by the sweep, not on each pull request event: GitHub restricts the
+//   pull_request_target trigger on public repositories.)
 
 const STALE_DAYS = 30;
 
@@ -51,14 +53,15 @@ async function onComment({ github, context }) {
   }
 }
 
-async function onPullRequest({ github, context, core }) {
-  const pr = context.payload.pull_request;
+// Claim the issues an open pull request closes for its author, where nobody has claimed them.
+async function claimForPullRequest({ github, context, core }, pr) {
   const repo = context.repo;
   for (const n of closingRefs(pr.body)) {
     try {
       const { data: issue } = await github.rest.issues.get({ ...repo, issue_number: n });
       if (issue.pull_request || issue.state !== 'open' || (issue.assignees || []).length) continue;
       await github.rest.issues.addAssignees({ ...repo, issue_number: n, assignees: [pr.user.login] });
+      core.info(`claimed #${n} for @${pr.user.login} (pull request #${pr.number})`);
     } catch (e) {
       core.warning(`could not claim #${n}: ${e.message}`);
     }
@@ -69,6 +72,7 @@ async function sweep({ github, context, core }, now = Date.now()) {
   const repo = context.repo;
   const cutoff = now - STALE_DAYS * 24 * 3600 * 1000;
   const prs = await github.paginate(github.rest.pulls.list, { ...repo, state: 'open', per_page: 100 });
+  for (const pr of prs) await claimForPullRequest({ github, context, core }, pr);
   const worked = new Set(prs.flatMap((p) => closingRefs(p.body)));
   const issues = await github.paginate(github.rest.issues.listForRepo, { ...repo, state: 'open', assignee: '*', per_page: 100 });
   for (const issue of issues) {
@@ -83,7 +87,6 @@ async function sweep({ github, context, core }, now = Date.now()) {
 async function run(ctx) {
   const { context } = ctx;
   if (context.eventName === 'issue_comment' && context.payload.action === 'created') return onComment(ctx);
-  if (context.eventName === 'pull_request_target') return onPullRequest(ctx);
   if (context.eventName === 'schedule' || context.eventName === 'workflow_dispatch') return sweep(ctx);
 }
 
