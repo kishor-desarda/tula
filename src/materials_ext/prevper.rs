@@ -143,6 +143,20 @@ fn price_change(cfg: &Config, st: &State, r: &PriceChange, end: Date, d: &mut Dr
     let new_l = if c.quantity.is_zero() { Decimal::ZERO } else { round_to(mul(c.quantity, r.price)?, dl) };
     let new_g = if c.quantity.is_zero() { Decimal::ZERO } else { group_of(cfg, &c, new_l, d.date)? };
     let (r1_l, r1_g) = (new_l - c.local, new_g - c.group);
+    // This document revalues the previous period's closing quantity; the current period's
+    // movements follow in the carry-forward. Today's stock must stay valid in between: never
+    // worth less than zero with stock on hand, never a value on zero quantity (negative stock,
+    // where allowed, is valued as it is).
+    let have = st.stock_of(m, p);
+    let (after_l, after_g) = (have.local + r1_l, have.group + r1_g);
+    let invalid = if have.quantity > Decimal::ZERO {
+        after_l < Decimal::ZERO || after_g < Decimal::ZERO
+    } else {
+        have.quantity.is_zero() && (!after_l.is_zero() || !after_g.is_zero())
+    };
+    if invalid {
+        return Err(rule(m, "the previous-period revaluation would leave today's stock value invalid: change the price in the current period"));
+    }
     // The whole change today (the price change's own draft) less the previous period's part.
     let (total_l, total_g) =
         d.stock.iter().filter(|s| s.material == m && s.plant == p).fold((Decimal::ZERO, Decimal::ZERO), |a, s| (a.0 + s.local, a.1 + s.group));

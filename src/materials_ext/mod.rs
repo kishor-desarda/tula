@@ -171,7 +171,7 @@ pub(crate) fn build(cfg: &Config, st: &State, r: &MaterialsRequest) -> R<Draft> 
 /// Changes to the drafts of other requests (after the other modules' hooks).
 pub(crate) fn hook(cfg: &Config, st: &State, req: &Request, d: &mut Draft) -> R<()> {
     if let Some(orig) = crate::engine::reversed_document(req).and_then(|n| st.documents.get(n)) {
-        reversal_allowed(st, orig)?;
+        reversal_allowed(cfg, st, orig)?;
         actual::reversal_allowed(st, orig)?;
         actual::reversal(orig, d);
         layers::reversal(cfg, st, orig, d)?;
@@ -199,11 +199,20 @@ pub fn audit(cfg: &Config, st: &State) -> Result<(), String> {
 }
 
 /// Documents of this module are reversed only while nothing relies on them.
-fn reversal_allowed(st: &State, orig: &Document) -> R<()> {
+fn reversal_allowed(cfg: &Config, st: &State, orig: &Document) -> R<()> {
     let Some(rec) = orig.materials.as_deref() else { return Ok(()) };
     let blocked = |reason: &'static str| Err(Rejection::ReversalBlocked { document: orig.number.clone(), reason });
     if rec.carry_forward.is_some() && prevper::carried_by(st, &orig.number).is_some() {
         return blocked("the carry-forward document of this price change is posted: reverse it first");
+    }
+    // A standard price's carry-forward is part of a price change, which is not reversed (#326):
+    // reversing it alone would put today's stock back at the old value while the new standard
+    // price stands. (A moving price's carry-forward only revalues stock and may be reversed.)
+    if rec.carried.is_some() {
+        let standard = orig.stock.iter().any(|s| crate::engine::standard_price(cfg, st, &s.material, &s.plant).ok().flatten().is_some());
+        if standard {
+            return blocked("a standard price's carry-forward is not reversed; post a new price change");
+        }
     }
     if rec.purchase_pending.is_some() && industry::posted_by(st, &orig.number).is_some() {
         return blocked("the purchase-account document of this purchase is posted: reverse it first");

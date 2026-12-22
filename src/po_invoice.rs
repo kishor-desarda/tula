@@ -275,10 +275,13 @@ fn stock_part(m: &Money, d: Amt, have: &crate::state::StockBalance, q: Decimal, 
     };
     let mut s =
         Amt { doc: round_to(mul(d.doc, ratio)?, m.dd), local: round_to(mul(d.local, ratio)?, m.dl), group: round_to(mul(d.group, ratio)?, m.dg) };
-    if have.local + s.local < Decimal::ZERO {
+    // A positive stock's value never goes below zero. When the stock takes no share (standard
+    // price, no stock, negative stock) there is nothing to limit: a negative stock at standard
+    // price is rightly worth less than zero.
+    if !ratio.is_zero() && have.local + s.local < Decimal::ZERO {
         s.local = -have.local;
     }
-    if have.group + s.group < Decimal::ZERO {
+    if !ratio.is_zero() && have.group + s.group < Decimal::ZERO {
         s.group = -have.group;
     }
     Ok(s)
@@ -376,7 +379,17 @@ fn goods_line(inv: &mut Inv, g: GoodsIn) -> R<()> {
         Op::Invoice => {
             let (oq, oa, _, _) = open_of(inv.st, &cx.key, sign);
             let (matched, c, close_q) = if line.gr_based {
-                let (c, n) = allocate_receipts(inv, &cx, q, il.receipt.as_ref(), il.final_invoice)?;
+                let (mut c, n) = allocate_receipts(inv, &cx, q, il.receipt.as_ref(), il.final_invoice)?;
+                // Clearing the line's whole open quantity clears its open value exactly, in every
+                // currency: receipt-level shares can drift a minor unit from the line over several
+                // partial invoices. The difference goes to the last receipt cleared.
+                if oq > Decimal::ZERO && n == oq && c != oa {
+                    let d = oa.sub(c);
+                    if let Some(last) = inv.out.rec.receipts.last_mut() {
+                        last.cleared = last.cleared.add(d);
+                    }
+                    c = oa;
+                }
                 (q, c, n)
             } else {
                 let matched = q.min(oq.max(Decimal::ZERO));

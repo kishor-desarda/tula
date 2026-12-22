@@ -2176,10 +2176,10 @@ fn tax_on_order_document(cfg: &Config, st: &State, d: &mut Draft, code: &str, h:
         let class = crate::valuation::class_for(cfg, &open.material, Some(&open.plant))?;
         let have = st.stock_of(&open.material, &open.plant);
         let mut s = (round_to(mul(nd.0, ratio)?, dd), round_to(mul(nd.1, ratio)?, dl), round_to(mul(nd.2, ratio)?, dg));
-        if have.local + s.1 < Decimal::ZERO {
+        if !ratio.is_zero() && have.local + s.1 < Decimal::ZERO {
             s.1 = -have.local;
         }
-        if have.group + s.2 < Decimal::ZERO {
+        if !ratio.is_zero() && have.group + s.2 < Decimal::ZERO {
             s.2 = -have.group;
         }
         let p = (nd.0 - s.0, nd.1 - s.1, nd.2 - s.2);
