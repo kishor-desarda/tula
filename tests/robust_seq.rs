@@ -1726,3 +1726,15 @@ fn robust_seq_regression_reversal_on_revalued_closing_stock_mirrors_the_issue() 
     assert_eq!((b.quantity, b.local, b.group), (dec("40"), dec("460"), dec("5.54")));
     check::audit_with(&k.config, &k.state, &robust_common::PROOFS).unwrap_or_else(|e| panic!("{e}"));
 }
+
+/// Seeds that once broke the books, kept as regular tests (each was a nightly failure):
+/// material valuation 102 left a goods-receipt/invoice-receipt line at quantity 0 but -0.01 in
+/// group currency (an invoice clearing the whole line took the receipts' shares instead of the
+/// line's open value); cost layers 105 and periodic average 101 valued negative standard-price
+/// stock at zero after an invoice difference.
+#[test]
+fn robust_seq_regression_seeds() {
+    let _ = materials_seq(102, 500, true);
+    let _ = cost_flow_seq(105, 500, true);
+    let _ = periodic_average_seq(101, 500, true);
+}

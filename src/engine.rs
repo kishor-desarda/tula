@@ -972,10 +972,11 @@ pub(crate) fn vendor_invoice(cfg: &Config, st: &State, r: &VendorInvoice) -> R<D
     let s_d = part(diff_d, dd)?;
     let mut s_l = part(split_l, dl)?;
     let mut s_g = part(split_g, dg)?;
-    if have.local + s_l < Decimal::ZERO {
+    // Limit only a share the stock takes (see `valuation::by_coverage`).
+    if !ratio.is_zero() && have.local + s_l < Decimal::ZERO {
         s_l = -have.local;
     }
-    if have.group + s_g < Decimal::ZERO {
+    if !ratio.is_zero() && have.group + s_g < Decimal::ZERO {
         s_g = -have.group;
     }
     let (p_d, p_l, p_g) = (diff_d - s_d, split_l - s_l, split_g - s_g);

@@ -116,6 +116,83 @@ fn materials_083_previous_period_price_change_and_carry_forward() {
     assert_eq!(no(&mut k, &reverse(de(6), &pc)), refused);
 }
 
+/// A price change dated in the previous period may not leave today's stock invalid between
+/// its two documents. M-100 (moving price): 100 received on 1 Nov for 8,300; 90 issued on 3 Dec
+/// (7,470), leaving 10 worth 830. A change to 10 dated 25 Nov would revalue November's 100 to
+/// 1,000 (-7,300) and leave today's 10 worth 830 - 7,300 = -6,470 until the carry-forward:
+/// refused, nothing changes. The same change in the current period values the 10 at 100.
+#[test]
+fn materials_083_previous_period_change_refused_when_today_would_go_negative() {
+    let mut k = kernel_planning();
+    initial(&mut k, nov(1), "M-100", "100", "8300");
+    ok(&mut k, &issue(de(3), "M-100", "90"));
+    assert_eq!(stock(&k, "M-100", "P1"), (dec("10"), dec("830")));
+    let back = Request::PriceChange(PriceChange { date: nov(25), material: s("M-100"), plant: s("P1"), price: dec("10") });
+    let e = no(&mut k, &back);
+    assert!(matches!(&e, Rejection::StockRule { reason, .. } if reason.contains("current period")), "{e:?}");
+    assert_eq!(stock(&k, "M-100", "P1"), (dec("10"), dec("830")));
+    ok(&mut k, &Request::PriceChange(PriceChange { date: de(5), material: s("M-100"), plant: s("P1"), price: dec("10") }));
+    assert_eq!(stock(&k, "M-100", "P1"), (dec("10"), dec("100")));
+}
+
+/// The carry-forward of a standard price is part of the price change and is not reversed: it
+/// would put today's stock back at the old value while the new standard price stands. M-400
+/// (standard 10): 100 from 1 Nov (1,000); 50 issued on 3 Dec (500 left). A change to 12 dated
+/// 25 Nov revalues November's 100 (+200, today 700); the carry-forward brings today's 50 to
+/// 600 (-100). Its reversal is refused and the stock stays at 50 x 12 = 600.
+#[test]
+fn materials_083_standard_price_carry_forward_is_not_reversed() {
+    let mut k = kernel_planning();
+    initial(&mut k, nov(1), "M-400", "100", "1000");
+    ok(&mut k, &issue(de(3), "M-400", "50"));
+    ok(&mut k, &Request::PriceChange(PriceChange { date: nov(25), material: s("M-400"), plant: s("P1"), price: dec("12") }));
+    assert_eq!(stock(&k, "M-400", "P1"), (dec("50"), dec("700")));
+    let c = ok(&mut k, &mat(MaterialsRequest::CarryForward(CarryForward { date: de(5), material: s("M-400"), plant: s("P1") })));
+    assert_eq!(stock(&k, "M-400", "P1"), (dec("50"), dec("600")));
+    let refused = Rejection::ReversalBlocked {
+        document: c.number.clone(),
+        reason: "a standard price's carry-forward is not reversed; post a new price change",
+    };
+    assert_eq!(no(&mut k, &reverse(de(6), &c)), refused);
+    assert_eq!(stock(&k, "M-400", "P1"), (dec("50"), dec("600")));
+}
+
+/// Negative stock of a standard-price material keeps its value at quantity x standard price
+/// through an invoice and a credit memo: their differences go to price differences, never to
+/// stock. M-400 (standard 10) at P2, where negative stock is allowed: 10 received on 2 Nov
+/// (100), 15 issued on 3 Nov (-5 left, -50). The invoice of the 10 at 130 (+10 over the order)
+/// and a credit memo of 2 for 20 (-4 against their 24) both go to price differences: the stock
+/// stays at -5 / -50.
+#[test]
+fn negative_standard_price_stock_keeps_its_value_through_invoices() {
+    let mut c = cfg();
+    c.inventory.negative_stock.push(ledger_kernel::inventory_state::NegativeStock { plant: s("P2"), material: None });
+    let mut k = Kernel::new(c);
+    ok(&mut k, &po("PO-N", nov(1), vec![with_line(ol(10, "M-400", "10", "12"), |l| l.plant = s("P2"))]));
+    ok(&mut k, &gr(nov(2), vec![rl("PO-N", 10, "10")]));
+    assert_eq!(stock(&k, "M-400", "P2"), (dec("10"), dec("100")));
+    ok(
+        &mut k,
+        &Request::GoodsMovement(GoodsMovement {
+            movement_type: s("GI_CC"),
+            date: nov(3),
+            material: s("M-400"),
+            plant: s("P2"),
+            quantity: dec("15"),
+            value: None,
+            cost_center: Some(s("CC-100")),
+            account: None,
+            to_plant: None,
+            reason: None,
+        }),
+    );
+    assert_eq!(stock(&k, "M-400", "P2"), (dec("-5"), dec("-50")));
+    ok(&mut k, &iv(nov(4), vec![il("PO-N", 10, "10", "130")]));
+    assert_eq!(stock(&k, "M-400", "P2"), (dec("-5"), dec("-50")));
+    ok(&mut k, &iv_with(nov(5), vec![il("PO-N", 10, "2", "20")], |i| i.kind = InvoiceKind::CreditMemo));
+    assert_eq!(stock(&k, "M-400", "P2"), (dec("-5"), dec("-50")));
+}
+
 // ---------------------------------------------------------------- MAT-094
 
 fn kernel_lifo() -> Kernel {

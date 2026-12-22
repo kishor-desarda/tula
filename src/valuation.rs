@@ -114,10 +114,13 @@ pub(crate) fn by_coverage(d: Amt, have: &StockBalance, q: Decimal, standard: boo
         have.quantity / q
     };
     let mut s = Amt { doc: round_to(mul(d.doc, ratio)?, dd), local: round_to(mul(d.local, ratio)?, dl), group: round_to(mul(d.group, ratio)?, dg) };
-    if have.local + s.local < Decimal::ZERO {
+    // A positive stock's value never goes below zero. When the stock takes no share (standard
+    // price, no stock, negative stock) there is nothing to limit: a negative stock at standard
+    // price is rightly worth less than zero.
+    if !ratio.is_zero() && have.local + s.local < Decimal::ZERO {
         s.local = -have.local;
     }
-    if have.group + s.group < Decimal::ZERO {
+    if !ratio.is_zero() && have.group + s.group < Decimal::ZERO {
         s.group = -have.group;
     }
     Ok(s)

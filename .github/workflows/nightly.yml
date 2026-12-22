@@ -1,8 +1,6 @@
 # The nightly run: the full test suite including the long robustness sequences
 # (`*_nightly_only`, TULA_NIGHTLY=1), on main every night and by hand (Actions > Nightly > Run
-# workflow). Some sequences currently fail on known inventory-valuation issues, so the job is
-# allowed to fail: its result shows on the run without marking main red. Remove
-# `continue-on-error` once they pass.
+# workflow). A failure here is a real bug: the job fails and the run is red.
 name: Nightly
 
 on:
@@ -26,7 +24,6 @@ jobs:
     name: Full tests with long sequences
     runs-on: ubuntu-latest
     timeout-minutes: 120
-    continue-on-error: true
     steps:
       - name: Free disk space
         run: |

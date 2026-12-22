@@ -67,8 +67,7 @@ These rules protect what the kernel guarantees. A pull request that breaks one w
   TULA_NIGHTLY=1 cargo test --workspace --offline --profile ci
   ```
 
-  Some of them currently fail on known inventory-valuation issues that are still being fixed.
-  The Nightly workflow runs them every night on `main`, allowed to fail until they pass.
+  The Nightly workflow runs them every night on `main`; a failure there is a real bug.
 - **Changing an existing expected number needs a reason.** If you change or remove expected
   amounts in an existing test, add a line `Test change: <why the old numbers were wrong>` to the
   pull request description. A PR check asks for it.
